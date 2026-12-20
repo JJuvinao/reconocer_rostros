@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" data-paleta="azul">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Organizador de fotos por rostro{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tema.css') }}">
+    <script src="{{ url_for('static', filename='js/tema-inicial.js') }}"></script>
+    {% block estilos %}{% endblock %}
+</head>
+<body>
+    <header class="cabecera">
+        <a class="marca" href="/" style="text-decoration:none">
+            <span class="marca-logo" aria-hidden="true"></span>
+            <span>Fotos por rostro</span>
+        </a>
+        <ol class="pasos" aria-label="Pasos del proceso">
+            {% set orden_pasos = [
+                ("carpetas", "Carpetas", "/"),
+                ("mapeo", "Mapeo", "/"),
+                ("revision", "Revisión", "/revision"),
+                ("organizar", "Organizar", "/final"),
+                ("correccion", "Corrección", "/correccion"),
+                ("terminar", "Terminar", "/final"),
+            ] %}
+            {% set paso_actual = paso_barra | default(paso | default("carpetas")) %}
+            {% set ns = namespace(idx_actual=0) %}
+            {% for clave, _, _ in orden_pasos %}
+                {% if clave == paso_actual %}
+                    {% set ns.idx_actual = loop.index0 %}
+                {% endif %}
+            {% endfor %}
+            {% for clave, etiqueta, href in orden_pasos %}
+                {% set idx = loop.index0 %}
+                {% set es_terminar = (clave == "terminar") %}
+                {% set terminar_activo = (es_terminar and instancia_terminada and paso_actual == "terminar") %}
+                {% if es_terminar %}
+                    {% set estado_paso = "actual" if terminar_activo else "pendiente" %}
+                {% elif paso_actual == "terminar" and instancia_terminada %}
+                    {% set estado_paso = "hecho" %}
+                {% elif paso_actual == "terminar" %}
+                    {% set estado_paso = "actual" if clave == "organizar" else ("hecho" if idx < 3 else "pendiente") %}
+                {% elif idx < ns.idx_actual %}
+                    {% set estado_paso = "hecho" %}
+                {% elif idx == ns.idx_actual %}
+                    {% set estado_paso = "actual" %}
+                {% else %}
+                    {% set estado_paso = "pendiente" %}
+                {% endif %}
+                <li class="paso {{ estado_paso }}">
+                    {% if estado_paso == "hecho" %}
+                        <a class="paso-enlace" href="{{ href }}">
+                            <span class="paso-num" aria-hidden="true"><span>{{ loop.index }}</span></span>
+                            <span class="paso-texto">{{ etiqueta }}<span class="solo-lectura"> (completado)</span></span>
+                        </a>
+                    {% elif estado_paso == "actual" %}
+                        <a class="paso-enlace" href="{{ href }}" aria-current="step">
+                            <span class="paso-num" aria-hidden="true"><span>{{ loop.index }}</span></span>
+                            <span class="paso-texto">{{ etiqueta }}</span>
+                        </a>
+                    {% else %}
+                        <span class="paso-enlace" aria-disabled="true">
+                            <span class="paso-num" aria-hidden="true"><span>{{ loop.index }}</span></span>
+                            <span class="paso-texto">{{ etiqueta }}<span class="solo-lectura"> (pendiente)</span></span>
+                        </span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+        <button id="btn-tema" type="button" class="btn btn-secundario btn-tema" aria-label="Cambiar a tema oscuro">Tema oscuro</button>
+    </header>
+
+    <main class="pagina">
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/tema.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/modal-foto.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

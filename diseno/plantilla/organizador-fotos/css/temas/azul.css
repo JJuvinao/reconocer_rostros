@@ -1,0 +1,67 @@
+/* Paleta «Gris azulado sobrio» — solo variables de color y sombras.
+   Clara y oscura. No contiene reglas de componentes. */
+
+:root,
+[data-paleta="azul"][data-tema="claro"] {
+  color-scheme: light;
+  --fondo: #eef1f5;
+  --superficie: #ffffff;
+  --superficie-2: #f4f6f9;
+  --superficie-3: #e6ebf1;
+  --borde: #d3dae3;
+  --borde-fuerte: #76859a;
+  --texto: #17202b;
+  --texto-suave: #556173;
+  --acento: #2b5db3;
+  --acento-hover: #214c96;
+  --acento-suave: #e1eafa;
+  --sobre-acento: #ffffff;
+  --ok: #1b7243;
+  --ok-suave: #def3e5;
+  --sobre-ok: #ffffff;
+  --aviso: #7a4f00;
+  --aviso-suave: #fdefc9;
+  --peligro: #b0261f;
+  --peligro-suave: #fde6e3;
+  --peligro-fuerte: #b0261f;
+  --sobre-peligro: #ffffff;
+  --foco: #1c6ef2;
+  --velo: rgba(15,23,35,.58);
+  --foto-fondo: #dfe5ec;
+  --punto: #ffd23f;
+  --sombra-1: 0 1px 2px rgba(20,32,48,.08);
+  --sombra-2: 0 6px 18px rgba(20,32,48,.10);
+  --sombra-3: 0 24px 60px rgba(20,32,48,.25);
+}
+
+[data-paleta="azul"][data-tema="oscuro"] {
+  color-scheme: dark;
+  --fondo: #0f1319;
+  --superficie: #171c24;
+  --superficie-2: #1e2530;
+  --superficie-3: #27303d;
+  --borde: #2b3442;
+  --borde-fuerte: #66758a;
+  --texto: #e7ebf1;
+  --texto-suave: #9aa6b6;
+  --acento: #79a6f0;
+  --acento-hover: #96b9f4;
+  --acento-suave: #1d2b44;
+  --sobre-acento: #0b1424;
+  --ok: #5fd18f;
+  --ok-suave: #15301f;
+  --sobre-ok: #07170d;
+  --aviso: #efc15a;
+  --aviso-suave: #35290d;
+  --peligro: #ff8f87;
+  --peligro-suave: #3b1a18;
+  --peligro-fuerte: #e5534b;
+  --sobre-peligro: #1a0605;
+  --foco: #9cc2ff;
+  --velo: rgba(4,7,11,.72);
+  --foto-fondo: #0b0e13;
+  --punto: #ffd23f;
+  --sombra-1: 0 1px 2px rgba(0,0,0,.45);
+  --sombra-2: 0 6px 18px rgba(0,0,0,.45);
+  --sombra-3: 0 24px 60px rgba(0,0,0,.65);
+}

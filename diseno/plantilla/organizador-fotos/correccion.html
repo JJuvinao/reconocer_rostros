@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" data-paleta="azul" data-tema="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrección: mezclas · Organizador de fotos por rostro</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/temas/azul.css">
+<link rel="stylesheet" href="css/temas/calida.css">
+<link rel="stylesheet" href="css/temas/violeta.css">
+</head>
+<body>
+<header class="cabecera">
+  <a class="marca" href="index.html" style="text-decoration:none"><span class="marca-logo" aria-hidden="true"></span><span>Fotos por rostro</span></a>
+  <ol class="pasos" aria-label="Pasos del proceso">
+<li class="paso hecho"><a class="paso-enlace" href="inicio.html"><span class="paso-num" aria-hidden="true"><span>1</span></span><span class="paso-texto">Carpetas<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso hecho"><a class="paso-enlace" href="inicio-procesando.html"><span class="paso-num" aria-hidden="true"><span>2</span></span><span class="paso-texto">Mapeo<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso hecho"><a class="paso-enlace" href="mapeo.html"><span class="paso-num" aria-hidden="true"><span>3</span></span><span class="paso-texto">Revisión<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso hecho"><a class="paso-enlace" href="informe.html"><span class="paso-num" aria-hidden="true"><span>4</span></span><span class="paso-texto">Organizar<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso actual"><a class="paso-enlace" href="correccion.html" aria-current="step"><span class="paso-num" aria-hidden="true"><span>5</span></span><span class="paso-texto">Corrección</span></a></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>6</span></span><span class="paso-texto">Terminar<span class="solo-lectura"> (pendiente)</span></span></span></li>
+</ol>
+</header>
+<main class="pagina">
+  <div class="titulo-pantalla">
+    <h1>Revisión y corrección manual</h1><span class="chip">v1.0</span>
+    <div class="acciones">
+      <label class="interruptor"><input type="checkbox" id="puntos"><span class="interruptor-pista"></span>Ver puntos faciales</label>
+      <button type="button" class="btn btn-secundario"><span aria-hidden="true">↶</span> Deshacer</button>
+      <a class="btn btn-secundario" href="informe.html">Volver al informe</a>
+    </div>
+  </div>
+  <div class="pestanas" role="tablist" aria-label="Tipos de corrección">
+    <a class="pestana" role="tab" aria-selected="true" href="correccion.html">Mezclas <span class="contador">3</span></a>
+    <a class="pestana" role="tab" aria-selected="false" href="correccion-pares.html">Misma persona en dos carpetas <span class="contador">4</span></a>
+  </div>
+
+  <div role="tabpanel" aria-label="Mezclas">
+    <div class="barra-seleccion" role="region" aria-label="Selección">
+      <span class="conteo">3 fotos seleccionadas</span>
+      <button type="button" class="btn btn-secundario">Limpiar</button>
+      <button type="button" class="btn btn-primario" aria-disabled="true">Mover a por_organizar</button>
+    </div>
+    <div style="margin-top:var(--espacio-4)">
+    <div class="aviso aviso-alerta" role="alert"><span class="aviso-icono" aria-hidden="true">!</span><div class="aviso-cuerpo"><p class="aviso-titulo">Una de las fotos es grupal</p><p class="aviso-texto">IMG_0231.jpg tiene otros 4 rostros. Si la mueves, la foto se mueve entera y esos rostros también cambian de carpeta.</p><div class="aviso-acciones"><button type="button" class="btn btn-primario">Mover la foto entera</button><button type="button" class="btn btn-secundario">Cancelar</button></div></div></div>
+    </div>
+  </div>
+
+  <section class="bloque" aria-labelledby="b-pend">
+    <div class="bloque-cab"><h2 id="b-pend">Organizar fotos pendientes</h2><span class="chip">8 rostros</span></div>
+    <div class="bloque-cuerpo">
+      <div class="subseccion">
+        <div class="seccion-cab"><h3 style="font-size:var(--fs-m)">Coincidencias seguras</h3><span class="cuenta">Ya vienen marcadas; desmarca las que no estés de acuerdo.</span>
+          <span class="derecha"><button type="button" class="btn btn-primario">Aceptar marcadas (4)</button></span></div>
+        <ul class="lista-coinc"><li><label class="coinc"><input type="checkbox" checked><span class="solo-lectura">Aceptar rostro 1 en persona_3</span><span class="cara v1 " style="--c1:#6a7a8a;--c2:#3b4652"><i class="pts"></i></span><span class="flecha" aria-hidden="true">→</span><span class="cara v1 " style="--c1:#6a7e72;--c2:#3a4a41"><i class="pts"></i></span><span class="detalle"><span>va a <b>persona_3</b></span><span class="sim sim-alto">Muy parecido</span></span></label></li><li><label class="coinc"><input type="checkbox" checked><span class="solo-lectura">Aceptar rostro 2 en persona_1</span><span class="cara v2 " style="--c1:#7b6a63;--c2:#463b36"><i class="pts"></i></span><span class="flecha" aria-hidden="true">→</span><span class="cara v2 " style="--c1:#6a7a8a;--c2:#3b4652"><i class="pts"></i></span><span class="detalle"><span>va a <b>persona_1</b></span><span class="sim sim-alto">Muy parecido</span></span></label></li><li><label class="coinc"><input type="checkbox" checked><span class="solo-lectura">Aceptar rostro 3 en persona_6</span><span class="cara v6 " style="--c1:#6a7e72;--c2:#3a4a41"><i class="pts"></i></span><span class="flecha" aria-hidden="true">→</span><span class="cara v6 " style="--c1:#76708f;--c2:#403c58"><i class="pts"></i></span><span class="detalle"><span>va a <b>persona_6</b></span><span class="sim sim-alto">Muy parecido</span></span></label></li><li><label class="coinc"><input type="checkbox" checked><span class="solo-lectura">Aceptar rostro 4 en persona_7</span><span class="cara v7 " style="--c1:#76708f;--c2:#403c58"><i class="pts"></i></span><span class="flecha" aria-hidden="true">→</span><span class="cara v7 " style="--c1:#7b6a63;--c2:#463b36"><i class="pts"></i></span><span class="detalle"><span>va a <b>persona_7</b></span><span class="sim sim-alto">Muy parecido</span></span></label></li></ul>
+      </div>
+      <div class="subseccion">
+        <div class="seccion-cab"><h3 style="font-size:var(--fs-m)">Necesito tu ayuda</h3><span class="cuenta">3 rostros con dudas</span></div>
+        <div class="ayuda-lista"><article class="ayuda-caso">
+      <div class="ayuda-origen"><span class="demo-etiqueta">Rostro sin carpeta</span><span class="cara v2 " style="--c1:#7b6a63;--c2:#463b36"><i class="pts"></i></span><span class="foto-nombre">IMG_0457.jpg</span></div>
+      <div class="ayuda-candidatos">
+        <p><strong>¿A quién se parece más?</strong> <span class="campo-ayuda">Toca la carpeta correcta.</span></p>
+        <div class="candidatos"><button type="button" class="candidato"><span class="cara v2 " style="--c1:#6a7a8a;--c2:#3b4652"><i class="pts"></i></span><span class="rostro-nombre" style="color:var(--texto)">persona_2</span><span class="sim sim-medio">Parecido</span></button><button type="button" class="candidato"><span class="cara v6 " style="--c1:#7b6a63;--c2:#463b36"><i class="pts"></i></span><span class="rostro-nombre" style="color:var(--texto)">persona_6</span><span class="sim sim-medio">Parecido</span></button><button type="button" class="candidato"><span class="cara v7 " style="--c1:#6a7e72;--c2:#3a4a41"><i class="pts"></i></span><span class="rostro-nombre" style="color:var(--texto)">persona_7</span><span class="sim sim-bajo">Poco parecido</span></button><button type="button" class="candidato"><span class="cara v3 " style="--c1:#76708f;--c2:#403c58"><i class="pts"></i></span><span class="rostro-nombre" style="color:var(--texto)">persona_3</span><span class="sim sim-bajo">Poco parecido</span></button><button type="button" class="candidato"><span class="cara v8 " style="--c1:#6a7a8a;--c2:#3b4652"><i class="pts"></i></span><span class="rostro-nombre" style="color:var(--texto)">persona_8</span><span class="sim sim-bajo">Poco parecido</span></button></div>
+        <div class="ayuda-acciones"><button type="button" class="btn btn-secundario">Persona nueva</button><button type="button" class="btn btn-texto">Dejar pendiente</button></div>
+      </div>
+    </article><article class="ayuda-caso">
+      <div class="ayuda-origen"><span class="demo-etiqueta">Rostro sin carpeta</span><span class="cara v4 " style="--c1:#6a7e72;--c2:#3a4a41"><i class="pts"></i></span><span class="foto-nombre">IMG_0512.jpg</span></div>
+      <div class="ayuda-candidatos">
+        <p><strong>¿A quién se parece más?</strong></p>
+        <div class="candidatos"><button type="button" class="candidato"><span class="cara v4 " style="--c1:#7b6a63;--c2:#463b36"><i class="pts"></i></span><span class="rostro-nombre" style="color:var(--texto)">persona_4</span><span class="sim sim-medio">Parecido</span></button><button type="button" class="candidato"><span class="cara v1 " style="--c1:#6a7e72;--c2:#3a4a41"><i class="pts"></i></span><span class="rostro-nombre" style="color:var(--texto)">persona_1</span><span class="sim sim-bajo">Poco parecido</span></button><button type="button" class="candidato"><span class="cara v5 " style="--c1:#76708f;--c2:#403c58"><i class="pts"></i></span><span class="rostro-nombre" style="color:var(--texto)">persona_5</span><span class="sim sim-bajo">Poco parecido</span></button></div>
+        <div class="ayuda-acciones"><button type="button" class="btn btn-secundario">Persona nueva</button><button type="button" class="btn btn-texto">Dejar pendiente</button></div>
+      </div>
+    </article></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="b-carp">
+    <div class="seccion-cab" style="margin-bottom:var(--espacio-3)"><h2 class="seccion" id="b-carp">Carpetas</h2><span class="cuenta">Toca un rostro para seleccionarlo; "Ver foto" abre la foto completa.</span></div>
+    <details class="carpeta" open>
+      <summary><span class="carpeta-nombre">persona_1</span><span class="carpeta-cuenta">96 fotos</span></summary>
+      <div class="carpeta-cuerpo"><div class="rejilla-rostros"><label class="rostro sel"><input type="checkbox" checked><span class="solo-lectura">Seleccionar rostro 1 de persona_1</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v1 " style="--c1:#6a7a8a;--c2:#3b4652"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-alto">Muy parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label><label class="rostro sel"><input type="checkbox" checked><span class="solo-lectura">Seleccionar rostro 2 de persona_1</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v1 " style="--c1:#7b6a63;--c2:#463b36"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-alto">Muy parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label><label class="rostro sel"><input type="checkbox" checked><span class="solo-lectura">Seleccionar rostro 3 de persona_1</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v1 " style="--c1:#6a7e72;--c2:#3a4a41"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-alto">Muy parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label><label class="rostro"><input type="checkbox"><span class="solo-lectura">Seleccionar rostro 4 de persona_1</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v1 " style="--c1:#76708f;--c2:#403c58"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-alto">Muy parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label><label class="rostro"><input type="checkbox"><span class="solo-lectura">Seleccionar rostro 5 de persona_1</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v1 " style="--c1:#6a7a8a;--c2:#3b4652"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-alto">Muy parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label><label class="rostro"><input type="checkbox"><span class="solo-lectura">Seleccionar rostro 6 de persona_1</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v1 " style="--c1:#7b6a63;--c2:#463b36"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-alto">Muy parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label><label class="rostro"><input type="checkbox"><span class="solo-lectura">Seleccionar rostro 7 de persona_1</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v1 " style="--c1:#6a7e72;--c2:#3a4a41"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-alto">Muy parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label><label class="rostro"><input type="checkbox"><span class="solo-lectura">Seleccionar rostro 8 de persona_1</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v1 " style="--c1:#76708f;--c2:#403c58"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-medio">Parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label><label class="rostro"><input type="checkbox"><span class="solo-lectura">Seleccionar rostro 9 de persona_1</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v1 " style="--c1:#6a7a8a;--c2:#3b4652"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-medio">Parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label><label class="rostro"><input type="checkbox"><span class="solo-lectura">Seleccionar rostro 10 de persona_1</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v5 " style="--c1:#7b6a63;--c2:#463b36"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-bajo">Poco parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label></div></div>
+    </details>
+    <details class="carpeta">
+      <summary><span class="carpeta-nombre">persona_2</span><span class="carpeta-cuenta">84 fotos</span></summary>
+      <div class="carpeta-cuerpo"><div class="rejilla-rostros"><label class="rostro"><input type="checkbox"><span class="solo-lectura">Seleccionar rostro 0 de persona_2</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v2 " style="--c1:#6a7a8a;--c2:#3b4652"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-alto">Muy parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label><label class="rostro"><input type="checkbox"><span class="solo-lectura">Seleccionar rostro 1 de persona_2</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v2 " style="--c1:#7b6a63;--c2:#463b36"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-alto">Muy parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label><label class="rostro"><input type="checkbox"><span class="solo-lectura">Seleccionar rostro 2 de persona_2</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v2 " style="--c1:#6a7e72;--c2:#3a4a41"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-alto">Muy parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label><label class="rostro"><input type="checkbox"><span class="solo-lectura">Seleccionar rostro 3 de persona_2</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v2 " style="--c1:#76708f;--c2:#403c58"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-medio">Parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label></div></div>
+    </details>
+    <details class="carpeta"><summary><span class="carpeta-nombre">persona_3</span><span class="carpeta-cuenta">71 fotos</span></summary><div class="carpeta-cuerpo"></div></details>
+    <details class="carpeta"><summary><span class="carpeta-nombre">persona_4</span><span class="carpeta-cuenta">66 fotos</span></summary><div class="carpeta-cuerpo"></div></details>
+    <details class="carpeta"><summary><span class="carpeta-nombre">por_organizar</span><span class="carpeta-cuenta">157 fotos</span></summary><div class="carpeta-cuerpo"></div></details>
+  </section>
+</main>
+
+<script src="js/vista-previa.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+/* Ajustes mínimos para la pantalla de corrección sobre base.css */
+.bloque-pila {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-5);
+}
+
+.par-caras img.cara {
+    cursor: pointer;
+}

@@ -1,0 +1,194 @@
+import numpy as np
+from PIL import Image
+
+import config
+from organizador.almacen import crear_foto_id
+from organizador.comparacion.personas import comparar_instancia
+from organizador.instancia import Instancia
+from organizador.modelos_datos import FotoRegistro, RostroRegistro
+from organizador.salida import organizar_salida
+from web.rutas import crear_app
+
+
+def _vec(val: float) -> np.ndarray:
+    v = np.zeros((config.DIM_HUELLA,), dtype=np.float32)
+    v[0] = val
+    return v
+
+
+def _preparar_instancia_organizada(tmp_path):
+    orig = tmp_path / "orig"
+    orig.mkdir()
+    Image.new("RGB", (200, 200)).save(orig / "a1.jpg")
+    Image.new("RGB", (200, 200)).save(orig / "a2.jpg")
+    Image.new("RGB", (200, 200)).save(orig / "b1.jpg")
+
+    inst = Instancia.crear(orig, tmp_path / "inst")
+    for nombre, val in (("a1.jpg", 0.0), ("a2.jpg", 0.1), ("b1.jpg", 0.5)):
+        fid = crear_foto_id(nombre)
+        inst.almacen.guardar_foto(
+            FotoRegistro(
+                fid,
+                nombre,
+                "mapeada",
+                None,
+                [RostroRegistro(0, (10, 10, 80, 80), None, "mapeado", None)],
+                huellas_calculadas=True,
+            )
+        )
+        inst.almacen.guardar_huella((fid, 0), _vec(val))
+        inst.almacen.guardar_miniatura((fid, 0), Image.new("RGB", (64, 64)))
+
+    inst.establecer_estado("codificada")
+    res = comparar_instancia(inst)
+    organizar_salida(inst, res)
+    return inst
+
+
+def test_rutas_correccion_exito(tmp_path):
+    inst = _preparar_instancia_organizada(tmp_path)
+    app = crear_app()
+    app.config["ESTADO_APP"]["instancia"] = inst
+    cliente = app.test_client()
+
+    # GET /api/correccion
+    r1 = cliente.get("/api/correccion")
+    assert r1.status_code == 200
+    d1 = r1.get_json()
+    assert d1["version"] == 0
+    assert d1["puede_deshacer"] is False
+    assert len(d1["carpetas"]) == 1
+    assert len(d1["carpetas"][0]["fotos"]) == 3
+
+    # POST /api/correccion/sacar
+    fid_b1 = crear_foto_id("b1.jpg")
+    r_sacar = cliente.post(
+        "/api/correccion/sacar",
+        json={"version": 0, "seleccion": [{"foto_id": fid_b1, "rostro": 0}]},
+    )
+    assert r_sacar.status_code == 200
+    assert r_sacar.get_json()["version"] == 1
+
+    # GET /api/correccion/propuestas
+    r_prop = cliente.get("/api/correccion/propuestas")
+    assert r_prop.status_code == 200
+    assert len(r_prop.get_json()["propuestas"]) == 1
+
+    # POST /api/correccion/reubicar a persona nueva
+    r_reub = cliente.post(
+        "/api/correccion/reubicar",
+        json={"version": 1, "destinos": {fid_b1: None}},
+    )
+    assert r_reub.status_code == 200
+    assert r_reub.get_json()["version"] == 2
+
+    # GET /api/correccion/pares
+    r_pares = cliente.get("/api/correccion/pares")
+    assert r_pares.status_code == 200
+    assert len(r_pares.get_json()["pares"]) == 1
+
+    # POST /api/correccion/distintas
+    r_dist = cliente.post(
+        "/api/correccion/distintas",
+        json={"version": 2, "a": "persona_1", "b": "persona_2"},
+    )
+    assert r_dist.status_code == 200
+    assert r_dist.get_json()["version"] == 3
+
+    # POST /api/correccion/deshacer
+    r_undo = cliente.post("/api/correccion/deshacer", json={"version": 3})
+    assert r_undo.status_code == 200
+    assert r_undo.get_json()["version"] == 4
+
+    # POST /api/correccion/juntar
+    r_juntar = cliente.post(
+        "/api/correccion/juntar",
+        json={"version": 4, "a": "persona_1", "b": "persona_2"},
+    )
+    assert r_juntar.status_code == 200
+    assert r_juntar.get_json()["version"] == 5
+
+
+def test_version_vieja_409(tmp_path):
+    inst = _preparar_instancia_organizada(tmp_path)
+    app = crear_app()
+    app.config["ESTADO_APP"]["instancia"] = inst
+    cliente = app.test_client()
+
+    fid_b1 = crear_foto_id("b1.jpg")
+    assert cliente.post(
+        "/api/correccion/sacar",
+        json={"version": 0, "seleccion": [{"foto_id": fid_b1, "rostro": 0}]},
+    ).status_code == 200
+
+    # Repetir con version=0 debe dar 409
+    resp = cliente.post(
+        "/api/correccion/reubicar",
+        json={"version": 0, "destinos": {fid_b1: None}},
+    )
+    assert resp.status_code == 409
+
+
+def test_instancia_antigua_409_con_codigo(tmp_path):
+    inst = _preparar_instancia_organizada(tmp_path)
+    (inst.datos_dir / "ubicaciones.json").unlink()
+
+    app = crear_app()
+    app.config["ESTADO_APP"]["instancia"] = inst
+    cliente = app.test_client()
+
+    resp = cliente.get("/api/correccion")
+    assert resp.status_code == 409
+    assert resp.get_json()["codigo"] == "sin_datos_de_correccion"
+
+
+def test_carpeta_con_puntos_dobles_400(tmp_path):
+    inst = _preparar_instancia_organizada(tmp_path)
+    app = crear_app()
+    app.config["ESTADO_APP"]["instancia"] = inst
+    cliente = app.test_client()
+
+    resp = cliente.post(
+        "/api/correccion/juntar",
+        json={"version": 0, "a": "persona_1", "b": "../otra"},
+    )
+    assert resp.status_code == 400
+
+
+def test_instancia_terminada_409(tmp_path):
+    inst = _preparar_instancia_organizada(tmp_path)
+    inst.terminar(confirmado=True)
+
+    app = crear_app()
+    app.config["ESTADO_APP"]["instancia"] = inst
+    cliente = app.test_client()
+
+    resp = cliente.get("/api/correccion")
+    assert resp.status_code == 409
+
+
+def test_api_correccion_incluye_nombre_de_archivo(tmp_path):
+    inst = _preparar_instancia_organizada(tmp_path)
+    app = crear_app()
+    app.config["ESTADO_APP"]["instancia"] = inst
+    cliente = app.test_client()
+
+    d = cliente.get("/api/correccion").get_json()
+    nombres = {f["nombre"] for f in d["carpetas"][0]["fotos"]}
+    assert nombres == {"a1.jpg", "a2.jpg", "b1.jpg"}
+
+    fid_b1 = crear_foto_id("b1.jpg")
+    cliente.post(
+        "/api/correccion/sacar",
+        json={"version": 0, "seleccion": [{"foto_id": fid_b1, "rostro": 0}]},
+    )
+    props = cliente.get("/api/correccion/propuestas").get_json()["propuestas"]
+    assert props[0]["nombre"] == "b1.jpg"
+
+    cliente.post(
+        "/api/correccion/reubicar",
+        json={"version": 1, "destinos": {fid_b1: None}},
+    )
+    pares = cliente.get("/api/correccion/pares").get_json()["pares"]
+    assert pares[0]["muestras_a"][0]["nombre"] in {"a1.jpg", "a2.jpg", "b1.jpg"}
+    assert pares[0]["muestras_b"][0]["nombre"] in {"a1.jpg", "a2.jpg", "b1.jpg"}

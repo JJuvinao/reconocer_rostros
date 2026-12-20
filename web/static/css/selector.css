@@ -1,0 +1,64 @@
+/* Estilos del selector de carpetas sobre los componentes de base.css */
+.selector-barra {
+    display: flex;
+    gap: var(--espacio-2);
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.selector-ruta {
+    flex: 1 1 240px;
+    font-family: var(--fuente-mono);
+    font-size: var(--fs-s);
+    background: var(--superficie-2);
+    border: 1px solid var(--borde);
+    padding: var(--espacio-2) var(--espacio-3);
+    border-radius: var(--radio-s);
+    word-break: break-all;
+}
+
+.selector-lista {
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-m);
+    background: var(--superficie);
+    overflow-y: auto;
+    min-height: 220px;
+    max-height: 320px;
+    padding: var(--espacio-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-1);
+}
+
+.selector-item {
+    text-align: left;
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid transparent;
+    padding: var(--espacio-2) var(--espacio-3);
+    border-radius: var(--radio-s);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.selector-item:hover,
+.selector-item:focus-visible {
+    background: var(--acento-suave);
+    border-color: var(--acento);
+}
+
+.selector-nueva {
+    display: flex;
+    gap: var(--espacio-2);
+    align-items: center;
+}
+
+.selector-pie {
+    justify-content: space-between;
+}
+
+.modal-pie-derecha {
+    display: flex;
+    gap: var(--espacio-2);
+    flex-wrap: wrap;
+}

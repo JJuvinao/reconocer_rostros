@@ -1,0 +1,190 @@
+import errno
+import shutil
+import pytest
+
+from organizador.correccion.estado import EstadoCorreccion, Ubicacion, cargar, guardar
+from organizador.correccion.operaciones import (
+    ArchivoFaltante,
+    deshacer,
+    juntar,
+    marcar_distintas,
+    reubicar,
+    sacar,
+)
+from organizador.instancia import ErrorInstancia, Instancia
+
+
+def _preparar_instancia(tmp_path, layout: dict[str, list[tuple[str, str, int | None]]]):
+    orig = tmp_path / "orig"
+    orig.mkdir()
+    inst = Instancia.crear(orig, tmp_path / "inst")
+    ubicaciones = {}
+    max_num = 0
+    for carpeta, items in layout.items():
+        if carpeta.startswith("persona_"):
+            max_num = max(max_num, int(carpeta.split("_")[1]))
+        cdir = inst.fotos_dir / carpeta
+        cdir.mkdir(parents=True, exist_ok=True)
+        for fid, nombre, rostro in items:
+            (cdir / nombre).write_bytes(f"data-{fid}".encode("utf-8"))
+            ubicaciones[fid] = Ubicacion(fid, carpeta, nombre, rostro, None)
+
+    inst.guardar_informe({
+        "total_entrada": len(ubicaciones),
+        "total_salida": len(ubicaciones),
+        "por_carpeta": {c: len(items) for c, items in layout.items()},
+    })
+    inst.establecer_estado("organizada")
+    guardar(
+        inst.datos_dir,
+        EstadoCorreccion(
+            version=0,
+            siguiente_persona=max_num + 1,
+            ubicaciones=ubicaciones,
+            distintas=[],
+            historial=[],
+        ),
+    )
+    return inst
+
+
+def _arbol_fotos(inst: Instancia) -> dict[str, bytes]:
+    return {
+        p.relative_to(inst.fotos_dir).as_posix(): p.read_bytes()
+        for p in sorted(inst.fotos_dir.rglob("*"))
+        if p.is_file()
+    }
+
+
+def test_sacar_recuerda_origen_y_rostro(tmp_path):
+    inst = _preparar_instancia(tmp_path, {
+        "persona_1": [("f1", "a.jpg", 0), ("f2", "b.jpg", 0)],
+    })
+    est = sacar(inst, [("f2", 1)])
+    assert est.ubicaciones["f2"].carpeta == "por_organizar"
+    assert est.ubicaciones["f2"].origen == "persona_1"
+    assert est.ubicaciones["f2"].rostro == 1
+    assert (inst.fotos_dir / "por_organizar" / "b.jpg").is_file()
+    assert not (inst.fotos_dir / "persona_1" / "b.jpg").exists()
+
+
+def test_persona_nueva_usa_siguiente_numero(tmp_path):
+    inst = _preparar_instancia(tmp_path, {
+        "persona_1": [("f1", "a.jpg", 0), ("f2", "b.jpg", 0)],
+        "persona_2": [("f3", "c.jpg", 0)],
+        "persona_3": [("f4", "d.jpg", 0)],
+    })
+    sacar(inst, [("f4", 0)])
+    est = reubicar(inst, {"f4": None})
+    assert est.ubicaciones["f4"].carpeta == "persona_4"
+    assert est.siguiente_persona == 5
+
+    juntar(inst, "persona_2", "persona_4")
+    sacar(inst, [("f2", 0)])
+    est2 = reubicar(inst, {"f2": None})
+    assert est2.ubicaciones["f2"].carpeta == "persona_5"
+
+
+def test_juntar_pasa_a_la_de_mas_fotos_y_borra_la_vacia(tmp_path):
+    inst = _preparar_instancia(tmp_path, {
+        "persona_1": [("f1", "a.jpg", 0), ("f2", "b.jpg", 0)],
+        "persona_2": [("f3", "c.jpg", 0)],
+    })
+    est = juntar(inst, "persona_2", "persona_1")
+    assert est.ubicaciones["f3"].carpeta == "persona_1"
+    assert not (inst.fotos_dir / "persona_2").exists()
+    assert (inst.fotos_dir / "persona_1" / "c.jpg").is_file()
+
+
+def test_juntar_consigo_misma_se_rechaza(tmp_path):
+    inst = _preparar_instancia(tmp_path, {"persona_1": [("f1", "a.jpg", 0)]})
+    with pytest.raises(ErrorInstancia):
+        juntar(inst, "persona_1", "persona_1")
+
+
+@pytest.mark.parametrize("accion", ["sacar", "reubicar", "juntar", "marcar_distintas"])
+def test_deshacer(tmp_path, accion):
+    inst = _preparar_instancia(tmp_path, {
+        "persona_1": [("f1", "a.jpg", 0), ("f2", "b.jpg", 0)],
+        "persona_2": [("f3", "c.jpg", 0)],
+    })
+    if accion == "reubicar":
+        sacar(inst, [("f2", 0)])
+        antes = _arbol_fotos(inst)
+        reubicar(inst, {"f2": "persona_2"})
+    elif accion == "sacar":
+        antes = _arbol_fotos(inst)
+        sacar(inst, [("f2", 0)])
+    elif accion == "juntar":
+        antes = _arbol_fotos(inst)
+        juntar(inst, "persona_1", "persona_2")
+    elif accion == "marcar_distintas":
+        antes = _arbol_fotos(inst)
+        marcar_distintas(inst, "persona_1", "persona_2")
+
+    deshacer(inst)
+    assert _arbol_fotos(inst) == antes
+
+
+def test_no_reemplaza_nombre_existente(tmp_path):
+    inst = _preparar_instancia(tmp_path, {
+        "persona_1": [("f1", "dup.jpg", 0)],
+        "persona_2": [("f2", "dup.jpg", 0)],
+    })
+    est = juntar(inst, "persona_1", "persona_2")
+    destino_carpeta = est.ubicaciones["f1"].carpeta
+    archivos = sorted(p.name for p in (inst.fotos_dir / destino_carpeta).iterdir())
+    assert archivos == ["dup.jpg", "dup_2.jpg"]
+
+
+def test_total_de_fotos_constante(tmp_path):
+    inst = _preparar_instancia(tmp_path, {
+        "persona_1": [("f1", "a.jpg", 0), ("f2", "b.jpg", 0)],
+        "persona_2": [("f3", "c.jpg", 0)],
+    })
+    assert len(_arbol_fotos(inst)) == 3
+    sacar(inst, [("f2", 0)])
+    assert len(_arbol_fotos(inst)) == 3
+    reubicar(inst, {"f2": None})
+    assert len(_arbol_fotos(inst)) == 3
+    juntar(inst, "persona_1", "persona_3")
+    assert len(_arbol_fotos(inst)) == 3
+    deshacer(inst)
+    assert len(_arbol_fotos(inst)) == 3
+
+
+def test_archivo_movido_a_mano_rechaza_sin_tocar_nada(tmp_path):
+    inst = _preparar_instancia(tmp_path, {
+        "persona_1": [("f1", "a.jpg", 0), ("f2", "b.jpg", 0)],
+    })
+    (inst.fotos_dir / "persona_1" / "b.jpg").unlink()
+    antes = _arbol_fotos(inst)
+
+    with pytest.raises(ArchivoFaltante, match="b.jpg"):
+        sacar(inst, [("f1", 0), ("f2", 0)])
+
+    assert _arbol_fotos(inst) == antes
+    assert cargar(inst.datos_dir).version == 0
+
+
+def test_fallo_a_mitad_revierte_el_lote(tmp_path, monkeypatch):
+    inst = _preparar_instancia(tmp_path, {
+        "persona_1": [("f1", "a.jpg", 0), ("f2", "b.jpg", 0)],
+    })
+    antes = _arbol_fotos(inst)
+
+    orig_move = shutil.move
+    llamadas = {"n": 0}
+
+    def falla_en_segundo(src, dst):
+        llamadas["n"] += 1
+        if llamadas["n"] == 2:
+            raise OSError(errno.ENOSPC, "No space left on device")
+        return orig_move(src, dst)
+
+    monkeypatch.setattr(shutil, "move", falla_en_segundo)
+    with pytest.raises(OSError, match="No space left on device"):
+        sacar(inst, [("f1", 0), ("f2", 0)])
+
+    assert _arbol_fotos(inst) == antes
+    assert cargar(inst.datos_dir).version == 0

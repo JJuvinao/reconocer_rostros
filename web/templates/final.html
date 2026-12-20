@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block titulo %}Informe final · Organizador de fotos por rostro{% endblock %}
+
+{% block contenido %}
+    <div class="titulo-pantalla">
+        <h1>Informe final</h1>
+    </div>
+    <p id="resumen-salida" class="subtitulo">Cargando informe...</p>
+
+    <section class="totales" aria-label="Totales">
+        <div class="dato">
+            <span id="stat-entrada" class="dato-valor">0</span>
+            <span class="dato-etiqueta">Fotos de entrada</span>
+        </div>
+        <div class="dato bien">
+            <span id="stat-salida" class="dato-valor">0</span>
+            <span id="stat-salida-desglose" class="dato-etiqueta">Fotos de salida</span>
+        </div>
+        <div class="dato">
+            <span id="stat-carpetas" class="dato-valor">0</span>
+            <span class="dato-etiqueta">Carpetas de personas creadas</span>
+        </div>
+    </section>
+
+    <section class="tabla-marco" aria-label="Carpetas creadas">
+        <div class="tabla-scroll">
+            <table class="tabla">
+                <thead>
+                    <tr>
+                        <th scope="col">Carpeta</th>
+                        <th scope="col">Proporción</th>
+                        <th scope="col" class="num">Fotos</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-carpetas"></tbody>
+                <tfoot>
+                    <tr>
+                        <td>Total de salida</td>
+                        <td></td>
+                        <td id="total-tabla-salida" class="num">0</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+
+    <p id="espacio-datos" class="ayuda">Calculando espacio temporal...</p>
+    <p id="mensaje-final" class="aviso aviso-ok oculto"></p>
+    <p id="mensaje-error" class="aviso aviso-peligro oculto" role="alert"></p>
+
+    <div class="pie-informe">
+        <span class="subtitulo">¿Algo se ve mal? Revisa y corrige a mano antes de terminar.</span>
+        <div class="grupo">
+            <a id="btn-nueva-instancia" href="/" class="btn btn-secundario btn-grande oculto">Crear nueva instancia</a>
+            <button id="btn-pedir-terminar" type="button" class="btn btn-peligro-borde btn-grande">Terminar instancia</button>
+            <a id="btn-revisar" href="/correccion" class="btn btn-primario btn-grande">Revisar</a>
+        </div>
+    </div>
+
+    <div id="confirmacion-terminar" class="velo oculto" role="presentation">
+        <div class="modal modal-peligro" role="alertdialog" aria-modal="true" aria-labelledby="titulo-terminar" aria-describedby="texto-confirmacion">
+            <div class="modal-cab">
+                <h2 id="titulo-terminar">¿Terminar esta instancia?</h2>
+            </div>
+            <div class="modal-cuerpo">
+                <p id="texto-confirmacion"></p>
+                <p class="aviso-texto" style="color:var(--peligro);font-weight:700">Esta acción no se puede deshacer.</p>
+            </div>
+            <div class="modal-pie">
+                <button id="btn-cancelar-terminar" type="button" class="btn btn-secundario">Cancelar</button>
+                <button id="btn-confirmar-terminar" type="button" class="btn btn-peligro">Sí, terminar instancia</button>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/final.js') }}"></script>
+{% endblock %}

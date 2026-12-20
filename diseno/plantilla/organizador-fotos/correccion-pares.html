@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" data-paleta="azul" data-tema="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrección: misma persona · Organizador de fotos por rostro</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/temas/azul.css">
+<link rel="stylesheet" href="css/temas/calida.css">
+<link rel="stylesheet" href="css/temas/violeta.css">
+</head>
+<body>
+<header class="cabecera">
+  <a class="marca" href="index.html" style="text-decoration:none"><span class="marca-logo" aria-hidden="true"></span><span>Fotos por rostro</span></a>
+  <ol class="pasos" aria-label="Pasos del proceso">
+<li class="paso hecho"><a class="paso-enlace" href="inicio.html"><span class="paso-num" aria-hidden="true"><span>1</span></span><span class="paso-texto">Carpetas<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso hecho"><a class="paso-enlace" href="inicio-procesando.html"><span class="paso-num" aria-hidden="true"><span>2</span></span><span class="paso-texto">Mapeo<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso hecho"><a class="paso-enlace" href="mapeo.html"><span class="paso-num" aria-hidden="true"><span>3</span></span><span class="paso-texto">Revisión<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso hecho"><a class="paso-enlace" href="informe.html"><span class="paso-num" aria-hidden="true"><span>4</span></span><span class="paso-texto">Organizar<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso actual"><a class="paso-enlace" href="correccion.html" aria-current="step"><span class="paso-num" aria-hidden="true"><span>5</span></span><span class="paso-texto">Corrección</span></a></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>6</span></span><span class="paso-texto">Terminar<span class="solo-lectura"> (pendiente)</span></span></span></li>
+</ol>
+</header>
+<main class="pagina">
+  <div class="titulo-pantalla">
+    <h1>Revisión y corrección manual</h1><span class="chip">v1.0</span>
+    <div class="acciones">
+      <label class="interruptor"><input type="checkbox" id="puntos"><span class="interruptor-pista"></span>Ver puntos faciales</label>
+      <button type="button" class="btn btn-secundario"><span aria-hidden="true">↶</span> Deshacer</button>
+      <a class="btn btn-secundario" href="informe.html">Volver al informe</a>
+    </div>
+  </div>
+  <div class="pestanas" role="tablist" aria-label="Tipos de corrección">
+    <a class="pestana" role="tab" aria-selected="false" href="correccion.html">Mezclas <span class="contador">3</span></a>
+    <a class="pestana" role="tab" aria-selected="true" href="correccion-pares.html">Misma persona en dos carpetas <span class="contador">4</span></a>
+  </div>
+
+  <div role="tabpanel" aria-label="Misma persona en dos carpetas">
+    <div class="filtros">
+      <div class="campo"><label class="campo-etiqueta" for="filtro">Filtrar por carpeta</label>
+        <select id="filtro" class="selector"><option>Todas las carpetas</option><option>persona_1 (1)</option><option>persona_2 (3)</option><option>persona_3 (2)</option></select></div>
+      <div class="progreso-pares"><button type="button" class="btn btn-secundario" aria-label="Par anterior" disabled>‹</button><span>Mostrando 1 de 4 pares</span><button type="button" class="btn btn-secundario" aria-label="Par siguiente">›</button></div>
+    </div>
+  </div>
+
+  <article class="par" aria-labelledby="par-t">
+    <div class="par-cab"><h2 id="par-t"><span class="nombres">persona_3 y persona_1</span></h2><span class="sep" aria-hidden="true">·</span><span class="sim sim-bajo">Poco parecido</span><span class="campo-ayuda">¿Son la misma persona?</span></div>
+    <div class="par-grupos">
+      <div class="par-grupo"><h3>persona_3</h3><div class="par-caras"><div class="rostro-fijo"><span class="cara v3 " style="--c1:#6a7a8a;--c2:#3b4652"><i class="pts"></i></span></div><div class="rostro-fijo"><span class="cara v3 " style="--c1:#7b6a63;--c2:#463b36"><i class="pts"></i></span></div><div class="rostro-fijo"><span class="cara v3 " style="--c1:#6a7e72;--c2:#3a4a41"><i class="pts"></i></span></div><div class="rostro-fijo"><span class="cara v3 " style="--c1:#76708f;--c2:#403c58"><i class="pts"></i></span></div></div></div>
+      <span class="par-vs" aria-hidden="true">vs</span>
+      <div class="par-grupo"><h3>persona_1</h3><div class="par-caras"><div class="rostro-fijo"><span class="cara v1 " style="--c1:#7b6a63;--c2:#463b36"><i class="pts"></i></span></div><div class="rostro-fijo"><span class="cara v1 " style="--c1:#6a7e72;--c2:#3a4a41"><i class="pts"></i></span></div><div class="rostro-fijo"><span class="cara v1 " style="--c1:#6a7a8a;--c2:#3b4652"><i class="pts"></i></span></div><div class="rostro-fijo"><span class="cara v1 " style="--c1:#76708f;--c2:#403c58"><i class="pts"></i></span></div></div></div>
+    </div>
+    <div class="par-acciones">
+      <button type="button" class="btn btn-primario btn-grande">Son la misma</button>
+      <button type="button" class="btn btn-secundario btn-grande">Son distintas</button>
+      <button type="button" class="btn btn-texto btn-grande">Después</button>
+    </div>
+  </article>
+
+  <section class="bloque" aria-labelledby="j-t">
+    <div class="bloque-cab"><h2 id="j-t">Juntar dos carpetas a mano</h2></div>
+    <div class="bloque-cuerpo">
+      <div class="juntar">
+        <div class="campo"><label class="campo-etiqueta" for="j1">Carpeta que se junta</label><select id="j1" class="selector"><option>persona_5 (63 fotos)</option><option>persona_2 (84 fotos)</option></select></div>
+        <span class="con">con</span>
+        <div class="campo"><label class="campo-etiqueta" for="j2">Carpeta destino</label><select id="j2" class="selector"><option>persona_2 (84 fotos)</option><option>persona_1 (96 fotos)</option></select></div>
+        <button type="button" class="btn btn-peligro-borde">Juntar carpetas…</button>
+      </div>
+      <div class="confirmar-peligro" role="alertdialog" aria-labelledby="c-t">
+        <p class="aviso-titulo" id="c-t">¿Juntar persona_5 con persona_2?</p>
+        <p class="aviso-texto">Las 63 fotos de persona_5 pasarán a persona_2 y la carpeta persona_5 desaparecerá. Esta acción no se puede deshacer.</p>
+        <div class="aviso-acciones" style="display:flex;gap:var(--espacio-3)"><button type="button" class="btn btn-secundario">Cancelar</button><button type="button" class="btn btn-peligro">Sí, juntar carpetas</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="js/vista-previa.js"></script>
+</body>
+</html>

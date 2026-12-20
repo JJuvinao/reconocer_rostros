@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" data-paleta="azul" data-tema="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carpetas · Organizador de fotos por rostro</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/temas/azul.css">
+<link rel="stylesheet" href="css/temas/calida.css">
+<link rel="stylesheet" href="css/temas/violeta.css">
+</head>
+<body>
+<header class="cabecera">
+  <a class="marca" href="index.html" style="text-decoration:none"><span class="marca-logo" aria-hidden="true"></span><span>Fotos por rostro</span></a>
+  <ol class="pasos" aria-label="Pasos del proceso">
+<li class="paso actual"><a class="paso-enlace" href="inicio.html" aria-current="step"><span class="paso-num" aria-hidden="true"><span>1</span></span><span class="paso-texto">Carpetas</span></a></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>2</span></span><span class="paso-texto">Mapeo<span class="solo-lectura"> (pendiente)</span></span></span></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>3</span></span><span class="paso-texto">Revisión<span class="solo-lectura"> (pendiente)</span></span></span></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>4</span></span><span class="paso-texto">Organizar<span class="solo-lectura"> (pendiente)</span></span></span></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>5</span></span><span class="paso-texto">Corrección<span class="solo-lectura"> (pendiente)</span></span></span></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>6</span></span><span class="paso-texto">Terminar<span class="solo-lectura"> (pendiente)</span></span></span></li>
+</ol>
+</header>
+<main class="pagina">
+  <div class="titulo-pantalla"><h1>Elige las carpetas</h1></div>
+  <p class="subtitulo">Indica dónde están las fotos originales y dónde se guardará el trabajo. Todo ocurre en este computador, sin internet.</p>
+
+  <div class="inicio">
+    <div class="col">
+      <section class="tarjeta" aria-labelledby="t-orig">
+        <h2 id="t-orig">1. Carpeta de fotos originales</h2>
+        <div class="campo">
+          <label class="campo-etiqueta" for="orig">Ruta de la carpeta</label>
+          <div class="selector-carpeta"><input id="orig" class="entrada mono" type="text" readonly value="/home/usuario/Fotos/Boda_Laura_y_Andres"><button type="button" class="btn btn-secundario">Elegir carpeta…</button></div>
+          <p class="campo-ayuda">Se encontraron 860 fotos (JPG y PNG). Los originales no se modifican.</p>
+        </div>
+      </section>
+
+      <section class="tarjeta" aria-labelledby="t-trab">
+        <h2 id="t-trab">2. Carpeta de trabajo</h2>
+        <div class="campo">
+          <label class="campo-etiqueta" for="trab">Ruta de la carpeta</label>
+          <div class="selector-carpeta"><input id="trab" class="entrada mono" type="text" readonly value="/home/usuario/Trabajos/boda_laura"><button type="button" class="btn btn-secundario">Elegir carpeta…</button><button type="button" class="btn btn-secundario">Crear carpeta nueva</button></div>
+          <p class="campo-ayuda">Aquí se crearán las carpetas persona_1, persona_2…</p>
+        </div>
+        <div class="aviso aviso-alerta" role="alert"><span class="aviso-icono" aria-hidden="true">!</span><div class="aviso-cuerpo"><p class="aviso-titulo">Esta carpeta ya tiene contenido</p><p class="aviso-texto">Hay 312 archivos de un trabajo anterior. Si continúas, pueden mezclarse con el trabajo nuevo.</p><div class="aviso-acciones"><button type="button" class="btn btn-primario">Cambiar ruta</button><button type="button" class="btn btn-secundario">Continuar</button></div></div></div>
+      </section>
+
+      <div class="pie-accion">
+        <span class="texto">Resuelve el aviso de arriba para poder empezar.</span>
+        <button type="button" class="btn btn-primario btn-grande" disabled>Empezar</button>
+      </div>
+    </div>
+
+    <aside class="col" aria-label="Trabajos anteriores">
+      <section class="tarjeta">
+        <h2>Reabrir un trabajo anterior</h2>
+        <p class="ayuda">Continúa donde lo dejaste, sin volver a analizar las fotos.</p>
+        <ul class="lista-trabajos">
+          <li class="trabajo"><div class="trabajo-info"><p class="trabajo-nombre">Grado Medicina 2026</p><p class="trabajo-meta">412 fotos · hace 3 días · paso: Corrección</p></div><button type="button" class="btn btn-secundario">Reabrir</button></li>
+          <li class="trabajo"><div class="trabajo-info"><p class="trabajo-nombre">Reunión familiar diciembre</p><p class="trabajo-meta">236 fotos · hace 2 semanas · paso: Terminar</p></div><button type="button" class="btn btn-secundario">Reabrir</button></li>
+          <li class="trabajo"><div class="trabajo-info"><p class="trabajo-nombre">Boda Camila y Julián</p><p class="trabajo-meta">1.204 fotos · hace 1 mes · paso: Revisión</p></div><button type="button" class="btn btn-secundario">Reabrir</button></li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<script src="js/vista-previa.js"></script>
+</body>
+</html>

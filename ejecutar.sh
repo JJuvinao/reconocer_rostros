@@ -10,7 +10,7 @@ if [ ! -x "$PYTHON" ]; then
 fi
 
 if [ -n "${FLATPAK_ID:-}" ] && command -v flatpak-spawn >/dev/null 2>&1; then
-    exec flatpak-spawn --host "$PYTHON" "$PROJECT_DIR/interfaz.py"
+    exec flatpak-spawn --host "$PYTHON" "$PROJECT_DIR/run.py"
 fi
 
-exec "$PYTHON" "$PROJECT_DIR/interfaz.py"
+exec "$PYTHON" "$PROJECT_DIR/run.py"

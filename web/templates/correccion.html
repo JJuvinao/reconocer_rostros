@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block titulo %}Corrección manual · Organizador de fotos por rostro{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/correccion.css') }}">
+{% endblock %}
+
+{% block contenido %}
+    <div class="titulo-pantalla">
+        <h1>Revisión y corrección manual</h1>
+        <span id="estado-corr" class="chip">Versión 0</span>
+        <div class="acciones">
+            <label class="interruptor" for="chk-puntos">
+                <input type="checkbox" id="chk-puntos">
+                <span class="interruptor-pista" aria-hidden="true"></span>
+                <span>Ver puntos faciales</span>
+            </label>
+            <button id="btn-deshacer" type="button" class="btn btn-secundario" disabled>Deshacer</button>
+            <a href="/final" class="btn btn-secundario">Volver al informe</a>
+        </div>
+    </div>
+
+    <div class="pestanas" role="tablist">
+        <button id="tab-mezclas" type="button" class="pestana" role="tab" aria-selected="true">
+            Mezclas <span id="conteo-mezclas" class="contador">0</span>
+        </button>
+        <button id="tab-pares" type="button" class="pestana" role="tab" aria-selected="false">
+            Misma persona en dos carpetas <span id="conteo-pares" class="contador">0</span>
+        </button>
+    </div>
+
+    <div id="aviso-corr" class="aviso aviso-info oculto" role="status">
+        <span class="aviso-icono" aria-hidden="true">i</span>
+        <div class="aviso-cuerpo">
+            <p id="aviso-corr-texto" class="aviso-texto"></p>
+        </div>
+    </div>
+    <p id="error-corr" class="aviso aviso-peligro oculto" role="alert"></p>
+
+    <section id="vista-mezclas" class="bloque-pila">
+        <div id="barra-seleccion" class="barra-seleccion vacia">
+            <span id="texto-seleccion" class="conteo">0 fotos seleccionadas</span>
+            <button id="btn-limpiar-sel" type="button" class="btn btn-secundario" disabled>Limpiar</button>
+            <button id="btn-mover-por-organizar" type="button" class="btn btn-primario" disabled>Mover a por_organizar</button>
+        </div>
+
+        <div id="confirmacion-grupal" class="aviso aviso-alerta oculto" role="alertdialog" aria-labelledby="texto-confirmacion-grupal">
+            <span class="aviso-icono" aria-hidden="true">!</span>
+            <div class="aviso-cuerpo">
+                <p id="texto-confirmacion-grupal" class="aviso-texto"></p>
+                <div class="aviso-acciones">
+                    <button id="btn-cancelar-grupal" type="button" class="btn btn-secundario">Cancelar</button>
+                    <button id="btn-confirmar-grupal" type="button" class="btn btn-primario">Mover la foto entera</button>
+                </div>
+            </div>
+        </div>
+
+        <section id="seccion-organizar" class="bloque oculto">
+            <div class="bloque-cab">
+                <h2>Organizar fotos pendientes</h2>
+                <span id="conteo-pendientes" class="chip">0</span>
+            </div>
+            <div class="bloque-cuerpo">
+                <div id="bloque-seguras" class="subseccion oculto">
+                    <div class="seccion-cab">
+                        <h3>Coincidencias seguras</h3>
+                        <button id="btn-aceptar-seguras" type="button" class="btn btn-primario derecha">Aceptar marcadas (0)</button>
+                    </div>
+                    <ul id="lista-seguras" class="lista-coinc"></ul>
+                </div>
+
+                <div id="bloque-ayuda" class="subseccion oculto">
+                    <h3>Necesito tu ayuda</h3>
+                    <div id="lista-ayuda" class="ayuda-lista"></div>
+                </div>
+            </div>
+        </section>
+
+        <div id="lista-carpetas-corr"></div>
+    </section>
+
+    <section id="vista-pares" class="bloque-pila oculto">
+        <div class="tarjeta">
+            <div class="filtros">
+                <div class="campo">
+                    <label class="campo-etiqueta" for="filtro-carpeta-pares">Filtrar por carpeta</label>
+                    <select id="filtro-carpeta-pares" class="selector" aria-label="Filtrar por carpeta">
+                        <option value="">Todas las carpetas</option>
+                    </select>
+                </div>
+                <div id="paginador-pares" class="progreso-pares">
+                    <button id="btn-par-anterior" type="button" class="btn btn-secundario" aria-label="Par anterior">‹</button>
+                    <span id="texto-filtro-pares">0 pares</span>
+                    <button id="btn-par-siguiente" type="button" class="btn btn-secundario" aria-label="Siguiente par">›</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="lista-pares"></div>
+
+        <section class="tarjeta">
+            <h2>Juntar dos carpetas a mano</h2>
+            <p class="ayuda">Si detectaste dos carpetas que son de la misma persona y no aparecieron arriba, únelas aquí.</p>
+            <div class="juntar">
+                <div class="campo">
+                    <label class="campo-etiqueta" for="select-carpeta-a">Primera carpeta</label>
+                    <select id="select-carpeta-a" class="selector" aria-label="Primera carpeta"></select>
+                </div>
+                <span class="con" aria-hidden="true">con</span>
+                <div class="campo">
+                    <label class="campo-etiqueta" for="select-carpeta-b">Segunda carpeta</label>
+                    <select id="select-carpeta-b" class="selector" aria-label="Segunda carpeta"></select>
+                </div>
+                <button id="btn-juntar-manual" type="button" class="btn btn-secundario">Juntar carpetas</button>
+            </div>
+            <div id="confirmacion-juntar" class="aviso aviso-alerta oculto" role="alertdialog">
+                <span class="aviso-icono" aria-hidden="true">!</span>
+                <div class="aviso-cuerpo">
+                    <p id="texto-confirmacion-juntar" class="aviso-texto"></p>
+                    <div class="aviso-acciones">
+                        <button id="btn-cancelar-juntar" type="button" class="btn btn-secundario">Cancelar</button>
+                        <button id="btn-confirmar-juntar" type="button" class="btn btn-primario">Confirmar unión</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <dialog id="modal-foto" class="modal-dialog modal-grande" aria-labelledby="modal-foto-titulo">
+        <div class="modal-cab">
+            <h2 id="modal-foto-titulo" class="foto-nombre"></h2>
+            <button id="btn-cerrar-modal-foto" type="button" class="btn btn-secundario">Cerrar</button>
+        </div>
+        <div class="modal-cuerpo visor">
+            <p id="modal-foto-estado" class="oculto"></p>
+            <img id="modal-foto-img" alt="Foto completa">
+        </div>
+    </dialog>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/correccion.js') }}"></script>
+{% endblock %}
