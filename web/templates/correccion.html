@@ -28,6 +28,9 @@
         <button id="tab-pares" type="button" class="pestana" role="tab" aria-selected="false">
             Misma persona en dos carpetas <span id="conteo-pares" class="contador">0</span>
         </button>
+        <button id="tab-sin-rostro" type="button" class="pestana" role="tab" aria-selected="false">
+            Fotos sin rostro <span id="conteo-sin-rostro" class="contador">0</span>
+        </button>
     </div>
 
     <div id="aviso-corr" class="aviso aviso-info oculto" role="status">
@@ -125,6 +128,17 @@
                 </div>
             </div>
         </section>
+    </section>
+
+    <section id="vista-sin-rostro" class="bloque-pila oculto">
+        <div class="tarjeta">
+            <h2>Fotos en sin_rostro</h2>
+            <p class="ayuda">
+                Puedes asignar manualmente una foto a una carpeta de persona. Si no sirve, quita la copia organizada;
+                el original de la carpeta de entrada se conserva y la acción se puede deshacer.
+            </p>
+            <div id="lista-sin-rostro-corr" class="rejilla-sin-rostro"></div>
+        </div>
     </section>
 
     <dialog id="modal-foto" class="modal-dialog modal-grande" aria-labelledby="modal-foto-titulo">

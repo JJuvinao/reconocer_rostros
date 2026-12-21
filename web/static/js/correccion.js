@@ -3,10 +3,13 @@
 
     const tabMezclas = document.getElementById("tab-mezclas");
     const tabPares = document.getElementById("tab-pares");
+    const tabSinRostro = document.getElementById("tab-sin-rostro");
     const vistaMezclas = document.getElementById("vista-mezclas");
     const vistaPares = document.getElementById("vista-pares");
+    const vistaSinRostro = document.getElementById("vista-sin-rostro");
     const conteoMezclas = document.getElementById("conteo-mezclas");
     const conteoPares = document.getElementById("conteo-pares");
+    const conteoSinRostro = document.getElementById("conteo-sin-rostro");
     const estadoCorr = document.getElementById("estado-corr");
     const avisoCorr = document.getElementById("aviso-corr");
     const avisoCorrTexto = document.getElementById("aviso-corr-texto");
@@ -29,6 +32,7 @@
     const bloqueAyuda = document.getElementById("bloque-ayuda");
     const listaAyuda = document.getElementById("lista-ayuda");
     const listaCarpetasCorr = document.getElementById("lista-carpetas-corr");
+    const listaSinRostro = document.getElementById("lista-sin-rostro-corr");
     const filtroCarpetaPares = document.getElementById("filtro-carpeta-pares");
     const textoFiltroPares = document.getElementById("texto-filtro-pares");
     const btnParAnterior = document.getElementById("btn-par-anterior");
@@ -44,6 +48,8 @@
 
     let versionActual = 0;
     let carpetasDatos = [];
+    let personasDatos = [];
+    let sinRostroDatos = [];
     let paresDatos = [];
     let pendientesCount = 0;
     let filtroParesActual = "";
@@ -161,17 +167,31 @@
     tabMezclas.addEventListener("click", () => {
         tabMezclas.setAttribute("aria-selected", "true");
         tabPares.setAttribute("aria-selected", "false");
+        tabSinRostro.setAttribute("aria-selected", "false");
         vistaMezclas.classList.remove("oculto");
         vistaPares.classList.add("oculto");
+        vistaSinRostro.classList.add("oculto");
         actualizarAvisoTab(false);
     });
 
     tabPares.addEventListener("click", () => {
         tabPares.setAttribute("aria-selected", "true");
         tabMezclas.setAttribute("aria-selected", "false");
+        tabSinRostro.setAttribute("aria-selected", "false");
         vistaPares.classList.remove("oculto");
         vistaMezclas.classList.add("oculto");
+        vistaSinRostro.classList.add("oculto");
         actualizarAvisoTab(true);
+    });
+
+    tabSinRostro.addEventListener("click", () => {
+        tabSinRostro.setAttribute("aria-selected", "true");
+        tabMezclas.setAttribute("aria-selected", "false");
+        tabPares.setAttribute("aria-selected", "false");
+        vistaSinRostro.classList.remove("oculto");
+        vistaMezclas.classList.add("oculto");
+        vistaPares.classList.add("oculto");
+        actualizarAvisoTab(false);
     });
 
     btnLimpiarSel.addEventListener("click", () => {
@@ -340,6 +360,102 @@
             cuerpo.appendChild(rejilla);
             details.appendChild(cuerpo);
             listaCarpetasCorr.appendChild(details);
+        }
+    }
+
+    function renderSinRostro() {
+        limpiarHijos(listaSinRostro);
+        conteoSinRostro.textContent = String(sinRostroDatos.length);
+        if (sinRostroDatos.length === 0) {
+            const vacio = document.createElement("p");
+            vacio.className = "ayuda";
+            vacio.textContent = "No hay fotos en la carpeta sin_rostro.";
+            listaSinRostro.appendChild(vacio);
+            return;
+        }
+
+        for (const foto of sinRostroDatos) {
+            const tarjeta = document.createElement("article");
+            tarjeta.className = "sin-rostro-tarjeta";
+
+            const imagen = document.createElement("img");
+            imagen.className = "sin-rostro-imagen";
+            imagen.loading = "lazy";
+            imagen.src = foto.foto_url;
+            imagen.alt = foto.nombre || "Foto sin rostro";
+            tarjeta.appendChild(imagen);
+
+            const nombre = document.createElement("p");
+            nombre.className = "sin-rostro-nombre";
+            nombre.textContent = foto.nombre || foto.foto_id;
+            tarjeta.appendChild(nombre);
+
+            const etiqueta = document.createElement("label");
+            etiqueta.className = "campo";
+            const texto = document.createElement("span");
+            texto.className = "campo-etiqueta";
+            texto.textContent = "Mover a carpeta de persona";
+            etiqueta.appendChild(texto);
+
+            const selector = document.createElement("select");
+            selector.className = "selector";
+            selector.setAttribute("aria-label", `Carpeta destino para ${foto.nombre || foto.foto_id}`);
+            const opcionInicial = document.createElement("option");
+            opcionInicial.value = "";
+            opcionInicial.textContent =
+                personasDatos.length > 0 ? "Selecciona una carpeta" : "No hay carpetas de personas";
+            selector.appendChild(opcionInicial);
+            for (const persona of personasDatos) {
+                const opcion = document.createElement("option");
+                opcion.value = persona;
+                opcion.textContent = persona;
+                selector.appendChild(opcion);
+            }
+            selector.disabled = personasDatos.length === 0;
+            etiqueta.appendChild(selector);
+            tarjeta.appendChild(etiqueta);
+
+            const acciones = document.createElement("div");
+            acciones.className = "sin-rostro-acciones";
+
+            const btnMoverSinRostro = document.createElement("button");
+            btnMoverSinRostro.type = "button";
+            btnMoverSinRostro.className = "btn btn-primario";
+            btnMoverSinRostro.textContent = "Ubicar foto";
+            btnMoverSinRostro.disabled = true;
+            selector.addEventListener("change", () => {
+                btnMoverSinRostro.disabled = !selector.value;
+            });
+            btnMoverSinRostro.addEventListener("click", async () => {
+                if (!selector.value) {
+                    return;
+                }
+                await enviarAccion("/api/correccion/sin-rostro/reubicar", {
+                    foto_id: foto.foto_id,
+                    destino: selector.value,
+                });
+            });
+            acciones.appendChild(btnMoverSinRostro);
+
+            const btnEliminar = document.createElement("button");
+            btnEliminar.type = "button";
+            btnEliminar.className = "btn btn-peligro-borde";
+            btnEliminar.textContent = "Eliminar copia";
+            btnEliminar.addEventListener("click", async () => {
+                const confirmado = window.confirm(
+                    `¿Quitar "${foto.nombre || foto.foto_id}" de la salida? ` +
+                    "El original se conserva y puedes deshacer esta acción."
+                );
+                if (!confirmado) {
+                    return;
+                }
+                await enviarAccion("/api/correccion/sin-rostro/eliminar", {
+                    foto_id: foto.foto_id,
+                });
+            });
+            acciones.appendChild(btnEliminar);
+            tarjeta.appendChild(acciones);
+            listaSinRostro.appendChild(tarjeta);
         }
     }
 
@@ -777,7 +893,10 @@
         estadoCorr.textContent = `Versión ${versionActual}`;
         btnDeshacer.disabled = !rEst.datos.puede_deshacer;
         carpetasDatos = rEst.datos.carpetas || [];
+        personasDatos = rEst.datos.personas || [];
+        sinRostroDatos = rEst.datos.sin_rostro || [];
         renderCarpetas();
+        renderSinRostro();
         actualizarSelectoresCarpetas();
 
         if (rProp.ok) {

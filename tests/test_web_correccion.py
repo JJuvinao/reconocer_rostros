@@ -1,9 +1,12 @@
+from pathlib import Path
+
 import numpy as np
 from PIL import Image
 
 import config
 from organizador.almacen import crear_foto_id
 from organizador.comparacion.personas import comparar_instancia
+from organizador.correccion.estado import Ubicacion, cargar, guardar
 from organizador.instancia import Instancia
 from organizador.modelos_datos import FotoRegistro, RostroRegistro
 from organizador.salida import organizar_salida
@@ -43,6 +46,27 @@ def _preparar_instancia_organizada(tmp_path):
     res = comparar_instancia(inst)
     organizar_salida(inst, res)
     return inst
+
+
+def _agregar_foto_sin_rostro(inst):
+    fid = crear_foto_id("paisaje.jpg")
+    original = inst.originales / "paisaje.jpg"
+    Image.new("RGB", (240, 160), color=(90, 130, 170)).save(original)
+    inst.almacen.guardar_foto(FotoRegistro(fid, "paisaje.jpg", "sin_rostro", None, []))
+
+    carpeta = inst.fotos_dir / "sin_rostro"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    destino = carpeta / "paisaje.jpg"
+    destino.write_bytes(original.read_bytes())
+
+    estado = cargar(inst.datos_dir)
+    estado.ubicaciones[fid] = Ubicacion(fid, "sin_rostro", "paisaje.jpg", None)
+    guardar(inst.datos_dir, estado)
+    informe = inst.leer_informe()
+    informe["total_salida"] += 1
+    informe["por_carpeta"]["sin_rostro"] = 1
+    inst.guardar_informe(informe)
+    return fid, original, destino
 
 
 def test_rutas_correccion_exito(tmp_path):
@@ -192,3 +216,84 @@ def test_api_correccion_incluye_nombre_de_archivo(tmp_path):
     pares = cliente.get("/api/correccion/pares").get_json()["pares"]
     assert pares[0]["muestras_a"][0]["nombre"] in {"a1.jpg", "a2.jpg", "b1.jpg"}
     assert pares[0]["muestras_b"][0]["nombre"] in {"a1.jpg", "a2.jpg", "b1.jpg"}
+
+
+def test_api_lista_fotos_sin_rostro_y_carpetas_de_personas(tmp_path):
+    inst = _preparar_instancia_organizada(tmp_path)
+    fid, _, _ = _agregar_foto_sin_rostro(inst)
+    app = crear_app()
+    app.config["ESTADO_APP"]["instancia"] = inst
+
+    datos = app.test_client().get("/api/correccion").get_json()
+
+    assert datos["personas"] == ["persona_1"]
+    assert datos["sin_rostro"] == [{
+        "foto_id": fid,
+        "nombre": "paisaje.jpg",
+        "foto_url": f"/api/foto/{fid}",
+    }]
+
+
+def test_api_reubica_foto_sin_rostro_a_persona(tmp_path):
+    inst = _preparar_instancia_organizada(tmp_path)
+    fid, original, destino = _agregar_foto_sin_rostro(inst)
+    app = crear_app()
+    app.config["ESTADO_APP"]["instancia"] = inst
+    cliente = app.test_client()
+
+    invalida = cliente.post(
+        "/api/correccion/sin-rostro/reubicar",
+        json={"version": 0, "foto_id": fid, "destino": "../fuera"},
+    )
+    assert invalida.status_code == 400
+
+    resp = cliente.post(
+        "/api/correccion/sin-rostro/reubicar",
+        json={"version": 0, "foto_id": fid, "destino": "persona_1"},
+    )
+
+    assert resp.status_code == 200
+    assert not destino.exists()
+    assert (inst.fotos_dir / "persona_1" / "paisaje.jpg").is_file()
+    assert original.is_file()
+    assert cargar(inst.datos_dir).ubicaciones[fid].carpeta == "persona_1"
+
+
+def test_api_elimina_copia_sin_rostro_y_permite_deshacer(tmp_path):
+    inst = _preparar_instancia_organizada(tmp_path)
+    fid, original, destino = _agregar_foto_sin_rostro(inst)
+    app = crear_app()
+    app.config["ESTADO_APP"]["instancia"] = inst
+    cliente = app.test_client()
+
+    resp = cliente.post(
+        "/api/correccion/sin-rostro/eliminar",
+        json={"version": 0, "foto_id": fid},
+    )
+
+    assert resp.status_code == 200
+    assert not destino.exists()
+    assert original.is_file()
+    assert fid not in cargar(inst.datos_dir).ubicaciones
+    assert inst.leer_informe()["total_salida"] == 3
+
+    deshacer = cliente.post("/api/correccion/deshacer", json={"version": 1})
+    assert deshacer.status_code == 200
+    assert destino.is_file()
+    assert fid in cargar(inst.datos_dir).ubicaciones
+    assert inst.leer_informe()["total_salida"] == 4
+
+
+def test_correccion_muestra_apartado_sin_rostro(tmp_path):
+    app = crear_app()
+    cliente = app.test_client()
+
+    resp = cliente.get("/correccion")
+    html = resp.data.decode("utf-8")
+    js = Path("web/static/js/correccion.js").read_text(encoding="utf-8")
+
+    assert resp.status_code == 200
+    assert 'id="tab-sin-rostro"' in html
+    assert 'id="lista-sin-rostro-corr"' in html
+    assert "/api/correccion/sin-rostro/reubicar" in js
+    assert "/api/correccion/sin-rostro/eliminar" in js

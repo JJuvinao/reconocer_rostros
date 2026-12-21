@@ -8,3 +8,40 @@
 .par-caras img.cara {
     cursor: pointer;
 }
+
+.rejilla-sin-rostro {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--espacio-4);
+}
+
+.sin-rostro-tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-3);
+    min-width: 0;
+    padding: var(--espacio-3);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-m);
+    background: var(--superficie-2);
+}
+
+.sin-rostro-imagen {
+    width: 100%;
+    max-height: 280px;
+    object-fit: contain;
+    border-radius: var(--radio-s);
+    background: var(--superficie);
+}
+
+.sin-rostro-nombre {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+}
+
+.sin-rostro-acciones {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-2);
+}

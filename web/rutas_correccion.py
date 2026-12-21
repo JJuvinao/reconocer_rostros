@@ -8,6 +8,7 @@ import config
 from organizador.correccion.estado import SinDatosDeCorreccion, cargar
 from organizador.correccion.operaciones import (
     deshacer,
+    eliminar_sin_rostro,
     juntar,
     marcar_distintas,
     reubicar,
@@ -131,9 +132,24 @@ def registrar(app: Flask) -> None:
                 })
             carpetas.append({"nombre": nombre, "fotos": fotos_vista})
 
+        personas = sorted(
+            {u.carpeta for u in est.ubicaciones.values() if u.carpeta.startswith("persona_")},
+            key=lambda nombre: _orden_carpeta(nombre, conteo.get(nombre, 0)),
+        )
+        sin_rostro = [
+            {
+                "foto_id": fid,
+                "nombre": _nombre_foto(registros, fid),
+                "foto_url": f"/api/foto/{fid}",
+            }
+            for fid, ubicacion in sorted(est.ubicaciones.items())
+            if ubicacion.carpeta == "sin_rostro"
+        ]
         return jsonify({
             "version": est.version,
             "carpetas": carpetas,
+            "personas": personas,
+            "sin_rostro": sin_rostro,
             "puede_deshacer": len(est.historial) > 0,
         }), 200
 
@@ -212,6 +228,45 @@ def registrar(app: Flask) -> None:
                 409,
             )
         return datos, inst, est, None
+
+    @app.post("/api/correccion/sin-rostro/reubicar")
+    def api_correccion_reubicar_sin_rostro():
+        with estado_app["lock"]:
+            datos, inst, est, err = _validar_post_con_version()
+            if err is not None:
+                return err
+            foto_id = datos.get("foto_id")
+            destino = datos.get("destino")
+            if not isinstance(foto_id, str) or not isinstance(destino, str):
+                return jsonify({"error": "Foto o carpeta de destino inválida."}), 400
+            ubicacion = est.ubicaciones.get(foto_id)
+            personas = {
+                u.carpeta for u in est.ubicaciones.values() if u.carpeta.startswith("persona_")
+            }
+            if ubicacion is None or ubicacion.carpeta != "sin_rostro":
+                return jsonify({"error": "La foto ya no está en sin_rostro."}), 400
+            if destino not in personas:
+                return jsonify({"error": "La carpeta de destino no existe."}), 400
+            try:
+                nuevo = reubicar(inst, {foto_id: destino})
+            except ErrorInstancia as exc:
+                return jsonify({"error": str(exc)}), 400
+            return jsonify({"version": nuevo.version}), 200
+
+    @app.post("/api/correccion/sin-rostro/eliminar")
+    def api_correccion_eliminar_sin_rostro():
+        with estado_app["lock"]:
+            datos, inst, _, err = _validar_post_con_version()
+            if err is not None:
+                return err
+            foto_id = datos.get("foto_id")
+            if not isinstance(foto_id, str):
+                return jsonify({"error": "Foto inválida."}), 400
+            try:
+                nuevo = eliminar_sin_rostro(inst, foto_id)
+            except ErrorInstancia as exc:
+                return jsonify({"error": str(exc)}), 400
+            return jsonify({"version": nuevo.version}), 200
 
     @app.post("/api/correccion/sacar")
     def api_correccion_sacar():

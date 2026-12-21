@@ -38,6 +38,7 @@ def _actualizar_informe(inst: Instancia, estado: EstadoCorreccion) -> None:
         )
     }
     informe["por_carpeta"] = por_carpeta
+    informe["total_salida"] = len(estado.ubicaciones)
     inst.guardar_informe(informe)
 
 
@@ -170,6 +171,54 @@ def sacar(
     return estado
 
 
+def eliminar_sin_rostro(inst: Instancia, foto_id: str) -> EstadoCorreccion:
+    """Retira de la salida una foto sin rostro y conserva una copia para deshacer."""
+    _verificar_organizada(inst)
+    estado = cargar(inst.datos_dir)
+    ubicacion = estado.ubicaciones.get(foto_id)
+    if ubicacion is None or ubicacion.carpeta != "sin_rostro":
+        raise ErrorInstancia("La foto no pertenece a la carpeta sin_rostro.")
+
+    carpeta_sin_rostro = inst.fotos_dir / "sin_rostro"
+    origen = carpeta_sin_rostro / ubicacion.archivo
+    if (
+        carpeta_sin_rostro.is_symlink()
+        or origen.is_symlink()
+        or origen.resolve().parent != carpeta_sin_rostro.resolve()
+        or not origen.is_file()
+    ):
+        raise ArchivoFaltante(
+            f"No se encontró el archivo '{ubicacion.archivo}' en 'sin_rostro'."
+        )
+
+    papelera = inst.datos_dir / "papelera_sin_rostro"
+    papelera.mkdir(parents=True, exist_ok=True)
+    archivo_papelera = _ruta_sin_colision(papelera, f"{foto_id}_{origen.name}")
+    shutil.move(str(origen), str(archivo_papelera))
+
+    estado.ubicaciones.pop(foto_id)
+    estado.version += 1
+    estado.historial.append({
+        "tipo": "eliminar_sin_rostro",
+        "siguiente_persona_antes": estado.siguiente_persona,
+        "distintas_antes": [list(par) for par in estado.distintas],
+        "foto_id": foto_id,
+        "ubicacion_antes": asdict(ubicacion),
+        "archivo_papelera": archivo_papelera.name,
+        "cambios": [],
+    })
+    try:
+        guardar(inst.datos_dir, estado)
+    except Exception:
+        estado.ubicaciones[foto_id] = ubicacion
+        estado.version -= 1
+        estado.historial.pop()
+        shutil.move(str(archivo_papelera), str(origen))
+        raise
+    _actualizar_informe(inst, estado)
+    return estado
+
+
 def reubicar(
     inst: Instancia,
     destinos: dict[str, str | None],
@@ -287,7 +336,26 @@ def deshacer(inst: Instancia) -> EstadoCorreccion:
 
     entrada = estado.historial.pop()
     cambios = entrada.get("cambios", [])
-    if cambios:
+    if entrada.get("tipo") == "eliminar_sin_rostro":
+        foto_id = entrada["foto_id"]
+        ubicacion = Ubicacion(**entrada["ubicacion_antes"])
+        papelera = inst.datos_dir / "papelera_sin_rostro"
+        archivo_papelera = papelera / entrada["archivo_papelera"]
+        if (
+            archivo_papelera.is_symlink()
+            or archivo_papelera.resolve().parent != papelera.resolve()
+            or not archivo_papelera.is_file()
+        ):
+            raise ArchivoFaltante("No se encontró la copia temporal para deshacer.")
+        carpeta_sin_rostro = inst.fotos_dir / "sin_rostro"
+        if inst.fotos_dir.is_symlink() or carpeta_sin_rostro.is_symlink():
+            raise ErrorInstancia("La carpeta sin_rostro no es segura para restaurar.")
+        carpeta_sin_rostro.mkdir(parents=True, exist_ok=True)
+        destino = _ruta_sin_colision(carpeta_sin_rostro, ubicacion.archivo)
+        shutil.move(str(archivo_papelera), str(destino))
+        ubicacion.archivo = destino.name
+        estado.ubicaciones[foto_id] = ubicacion
+    elif cambios:
         movimientos = [
             (
                 c["fid"],

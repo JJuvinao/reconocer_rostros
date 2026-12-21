@@ -6,6 +6,7 @@ from organizador.correccion.estado import EstadoCorreccion, Ubicacion, cargar, g
 from organizador.correccion.operaciones import (
     ArchivoFaltante,
     deshacer,
+    eliminar_sin_rostro,
     juntar,
     marcar_distintas,
     reubicar,
@@ -66,6 +67,40 @@ def test_sacar_recuerda_origen_y_rostro(tmp_path):
     assert est.ubicaciones["f2"].rostro == 1
     assert (inst.fotos_dir / "por_organizar" / "b.jpg").is_file()
     assert not (inst.fotos_dir / "persona_1" / "b.jpg").exists()
+
+
+def test_eliminar_sin_rostro_conserva_original_y_se_puede_deshacer(tmp_path):
+    inst = _preparar_instancia(tmp_path, {
+        "sin_rostro": [("paisaje", "paisaje.jpg", None)],
+    })
+    original = inst.originales / "paisaje.jpg"
+    original.write_bytes(b"original")
+    antes = _arbol_fotos(inst)
+
+    estado = eliminar_sin_rostro(inst, "paisaje")
+
+    assert "paisaje" not in estado.ubicaciones
+    assert not (inst.fotos_dir / "sin_rostro" / "paisaje.jpg").exists()
+    assert original.read_bytes() == b"original"
+    assert inst.leer_informe()["total_salida"] == 0
+
+    deshacer(inst)
+
+    assert _arbol_fotos(inst) == antes
+    assert cargar(inst.datos_dir).ubicaciones["paisaje"].carpeta == "sin_rostro"
+    assert inst.leer_informe()["total_salida"] == 1
+
+
+def test_eliminar_sin_rostro_rechaza_otra_carpeta(tmp_path):
+    inst = _preparar_instancia(tmp_path, {
+        "persona_1": [("persona", "persona.jpg", 0)],
+    })
+
+    with pytest.raises(ErrorInstancia, match="sin_rostro"):
+        eliminar_sin_rostro(inst, "persona")
+
+    assert (inst.fotos_dir / "persona_1" / "persona.jpg").is_file()
+    assert cargar(inst.datos_dir).version == 0
 
 
 def test_persona_nueva_usa_siguiente_numero(tmp_path):
