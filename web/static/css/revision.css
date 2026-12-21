@@ -1,0 +1,53 @@
+/* Estilos específicos de la revisión del mapeo sobre base.css */
+.lista-fotos-rev {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-3);
+}
+
+.rev-foto-tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-2);
+    padding: var(--espacio-3);
+    background: var(--superficie-2);
+    border: 2px solid var(--borde);
+    border-radius: var(--radio-m);
+    cursor: pointer;
+}
+
+.rev-foto-tarjeta:hover {
+    border-color: var(--borde-fuerte);
+}
+
+.rev-foto-tarjeta.fallo {
+    border-color: var(--peligro);
+}
+
+.rev-miniaturas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-2);
+}
+
+.rev-rostro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espacio-1);
+    width: 96px;
+    padding: var(--espacio-1);
+    border: 2px solid var(--ok);
+    border-radius: var(--radio-s);
+    background: var(--superficie);
+}
+
+.rev-rostro-fallido {
+    border-color: var(--peligro);
+}
+
+.rev-rostro img.cara {
+    width: 88px;
+    height: 88px;
+    min-width: 0;
+}

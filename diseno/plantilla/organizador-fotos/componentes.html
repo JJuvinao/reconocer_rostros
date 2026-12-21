@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" data-paleta="azul" data-tema="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoja de componentes · Organizador de fotos por rostro</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/temas/azul.css">
+<link rel="stylesheet" href="css/temas/calida.css">
+<link rel="stylesheet" href="css/temas/violeta.css">
+</head>
+<body>
+
+<main class="pagina hoja">
+  <div class="titulo-pantalla"><h1>Hoja de componentes</h1></div>
+  <p class="subtitulo">Todo lo que usan las 4 pantallas. Cambia la paleta y el tema con la barrita de abajo a la derecha.</p>
+  <section><h2 class="titulo-bloque">Barra de pasos</h2><div class="demo"><div class="demo-col" style="flex:1 1 100%"><span class="demo-etiqueta">Primer paso</span><div class="pasos-demo"><ol class="pasos" aria-label="Pasos del proceso">
+<li class="paso actual"><a class="paso-enlace" href="inicio.html" aria-current="step"><span class="paso-num" aria-hidden="true"><span>1</span></span><span class="paso-texto">Carpetas</span></a></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>2</span></span><span class="paso-texto">Mapeo<span class="solo-lectura"> (pendiente)</span></span></span></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>3</span></span><span class="paso-texto">Revisión<span class="solo-lectura"> (pendiente)</span></span></span></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>4</span></span><span class="paso-texto">Organizar<span class="solo-lectura"> (pendiente)</span></span></span></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>5</span></span><span class="paso-texto">Corrección<span class="solo-lectura"> (pendiente)</span></span></span></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>6</span></span><span class="paso-texto">Terminar<span class="solo-lectura"> (pendiente)</span></span></span></li>
+</ol></div></div><div class="demo-col" style="flex:1 1 100%"><span class="demo-etiqueta">Con pasos completados y pendientes</span><div class="pasos-demo"><ol class="pasos" aria-label="Pasos del proceso">
+<li class="paso hecho"><a class="paso-enlace" href="inicio.html"><span class="paso-num" aria-hidden="true"><span>1</span></span><span class="paso-texto">Carpetas<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso hecho"><a class="paso-enlace" href="inicio-procesando.html"><span class="paso-num" aria-hidden="true"><span>2</span></span><span class="paso-texto">Mapeo<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso hecho"><a class="paso-enlace" href="mapeo.html"><span class="paso-num" aria-hidden="true"><span>3</span></span><span class="paso-texto">Revisión<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso actual"><a class="paso-enlace" href="informe.html" aria-current="step"><span class="paso-num" aria-hidden="true"><span>4</span></span><span class="paso-texto">Organizar</span></a></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>5</span></span><span class="paso-texto">Corrección<span class="solo-lectura"> (pendiente)</span></span></span></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>6</span></span><span class="paso-texto">Terminar<span class="solo-lectura"> (pendiente)</span></span></span></li>
+</ol></div></div><div class="demo-col" style="flex:1 1 100%"><span class="demo-etiqueta">Último paso</span><div class="pasos-demo"><ol class="pasos" aria-label="Pasos del proceso">
+<li class="paso hecho"><a class="paso-enlace" href="inicio.html"><span class="paso-num" aria-hidden="true"><span>1</span></span><span class="paso-texto">Carpetas<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso hecho"><a class="paso-enlace" href="inicio-procesando.html"><span class="paso-num" aria-hidden="true"><span>2</span></span><span class="paso-texto">Mapeo<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso hecho"><a class="paso-enlace" href="mapeo.html"><span class="paso-num" aria-hidden="true"><span>3</span></span><span class="paso-texto">Revisión<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso hecho"><a class="paso-enlace" href="informe.html"><span class="paso-num" aria-hidden="true"><span>4</span></span><span class="paso-texto">Organizar<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso hecho"><a class="paso-enlace" href="correccion.html"><span class="paso-num" aria-hidden="true"><span>5</span></span><span class="paso-texto">Corrección<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso actual"><a class="paso-enlace" href="informe-terminar.html" aria-current="step"><span class="paso-num" aria-hidden="true"><span>6</span></span><span class="paso-texto">Terminar</span></a></li>
+</ol></div></div></div></section>
+  <section><h2 class="titulo-bloque">Botones</h2><div class="demo">
+  <div class="demo-col"><span class="demo-etiqueta">Principal</span><button class="btn btn-primario" type="button">Continuar</button><button class="btn btn-primario btn-grande" type="button">Grande</button></div>
+  <div class="demo-col"><span class="demo-etiqueta">Secundario</span><button class="btn btn-secundario" type="button">Cambiar ruta</button><button class="btn btn-secundario btn-chico" type="button">Chico</button></div>
+  <div class="demo-col"><span class="demo-etiqueta">Texto</span><button class="btn btn-texto" type="button">Dejar pendiente</button></div>
+  <div class="demo-col"><span class="demo-etiqueta">Peligro (confirmado)</span><button class="btn btn-peligro" type="button">Sí, juntar carpetas</button></div>
+  <div class="demo-col"><span class="demo-etiqueta">Peligro (inicia)</span><button class="btn btn-peligro-borde" type="button">Terminar instancia</button></div>
+  <div class="demo-col"><span class="demo-etiqueta">Deshabilitados</span><button class="btn btn-primario" type="button" disabled>Empezar</button><button class="btn btn-secundario" type="button" disabled>Deshacer</button></div>
+  <div class="demo-col"><span class="demo-etiqueta">Enfocado con teclado</span><button class="btn btn-primario forzar-foco" type="button">Continuar</button><button class="btn btn-secundario forzar-foco" type="button">Cancelar</button></div>
+</div></section>
+  <section><h2 class="titulo-bloque">Pestañas</h2><div class="pestanas" role="tablist" style="max-width:720px">
+  <button class="pestana" role="tab" aria-selected="true" type="button">Mezclas <span class="contador">3</span></button>
+  <button class="pestana" role="tab" aria-selected="false" type="button">Misma persona en dos carpetas <span class="contador">4</span></button>
+</div></section>
+  <section><h2 class="titulo-bloque">Etiquetas de parecido</h2><div class="demo"><span class="sim sim-alto">Muy parecido</span><span class="sim sim-medio">Parecido</span><span class="sim sim-bajo">Poco parecido</span></div><p class="campo-ayuda" style="margin-top:var(--espacio-3)">Siempre con texto además del color. Nunca se muestran porcentajes.</p></section>
+  <section><h2 class="titulo-bloque">Tarjeta de rostro</h2><div class="demo">
+  <div class="demo-col ancho-tarjeta"><span class="demo-etiqueta">Normal</span><label class="rostro"><input type="checkbox"><span class="solo-lectura">Seleccionar rostro normal</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v1 " style="--c1:#6a7a8a;--c2:#3b4652"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-alto">Muy parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label></div>
+  <div class="demo-col ancho-tarjeta"><span class="demo-etiqueta">Seleccionada</span><label class="rostro sel"><input type="checkbox" checked><span class="solo-lectura">Seleccionar rostro seleccionada</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v2 " style="--c1:#7b6a63;--c2:#463b36"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-medio">Parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label></div>
+  <div class="demo-col ancho-tarjeta"><span class="demo-etiqueta">Enfocada</span><label class="rostro foco"><input type="checkbox"><span class="solo-lectura">Seleccionar rostro enfocada</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v3 " style="--c1:#6a7e72;--c2:#3a4a41"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-bajo">Poco parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label></div>
+  <div class="demo-col ancho-tarjeta"><span class="demo-etiqueta">Deshabilitada</span><label class="rostro deshabilitado"><input type="checkbox" disabled><span class="solo-lectura">Seleccionar rostro deshabilitada</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v4 " style="--c1:#76708f;--c2:#403c58"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-alto">Muy parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label></div>
+  <div class="demo-col ancho-tarjeta con-puntos"><span class="demo-etiqueta">Con puntos faciales</span><label class="rostro"><input type="checkbox"><span class="solo-lectura">Seleccionar rostro con puntos</span><span class="rostro-casilla" aria-hidden="true"></span><span class="cara v5 " style="--c1:#6a7a8a;--c2:#3b4652"><i class="pts"></i></span><span class="rostro-pie"><span class="sim sim-alto">Muy parecido</span><button type="button" class="btn btn-secundario btn-ver">Ver foto</button></span></label></div>
+</div></section>
+  <section><h2 class="titulo-bloque">Tarjeta de foto (con recuadros sobre los rostros)</h2><div class="demo">
+  <div class="demo-col" style="width:190px"><span class="demo-etiqueta">Foto bien detectada</span><button type="button" class="foto-tarjeta" aria-label="Abrir foto IMG_0007.jpg"><span class="foto f2 "><i class="fc v2" style="--x:14%;--y:24%;--s:17%;--h:28.3%"><i class="pts"></i></i><b class="caja" style="left:11.8%;top:21.0%;width:21.4%;height:34.3%"></b><i class="fc v3" style="--x:42%;--y:16%;--s:19%;--h:31.7%"><i class="pts"></i></i><b class="caja" style="left:39.8%;top:13.0%;width:23.4%;height:37.7%"></b><i class="fc v4" style="--x:70%;--y:24%;--s:16%;--h:26.7%"><i class="pts"></i></i><b class="caja" style="left:67.8%;top:21.0%;width:20.4%;height:32.7%"></b></span><span class="foto-nombre">IMG_0007.jpg</span></button></div>
+  <div class="demo-col" style="width:190px"><span class="demo-etiqueta">Con fallo</span><button type="button" class="foto-tarjeta fallo" aria-label="Abrir foto IMG_0204.jpg"><span class="foto f1 desenfocada"><i class="fc v3" style="--x:36%;--y:16%;--s:26%;--h:43.3%"><i class="pts"></i></i><b class="caja mal" style="left:33.8%;top:13.0%;width:30.4%;height:49.3%"></b></span><span class="foto-nombre">IMG_0204.jpg</span><span class="motivo">Borroso</span></button></div>
+  <div class="demo-col" style="width:190px"><span class="demo-etiqueta">Sin rostro</span><button type="button" class="foto-tarjeta fallo" aria-label="Abrir foto IMG_0301.jpg"><span class="foto f3 "></span><span class="foto-nombre">IMG_0301.jpg</span><span class="motivo">Sin rostro detectado</span></button></div>
+</div></section>
+  <section><h2 class="titulo-bloque">Avisos</h2><div style="display:grid;gap:var(--espacio-3);max-width:760px"><div class="aviso aviso-info" role="status"><span class="aviso-icono" aria-hidden="true">i</span><div class="aviso-cuerpo"><p class="aviso-titulo">Información</p><p class="aviso-texto">Todo se procesa en este computador, sin internet.</p></div></div><div class="aviso aviso-ok" role="status"><span class="aviso-icono" aria-hidden="true">✓</span><div class="aviso-cuerpo"><p class="aviso-titulo">Listo</p><p class="aviso-texto">Se organizaron 860 fotos en 12 carpetas.</p></div></div><div class="aviso aviso-alerta" role="alert"><span class="aviso-icono" aria-hidden="true">!</span><div class="aviso-cuerpo"><p class="aviso-titulo">Esta carpeta ya tiene contenido</p><p class="aviso-texto">Hay 312 archivos de un trabajo anterior.</p><div class="aviso-acciones"><button type="button" class="btn btn-primario">Cambiar ruta</button><button type="button" class="btn btn-secundario">Continuar</button></div></div></div><div class="aviso aviso-peligro" role="alert"><span class="aviso-icono" aria-hidden="true">✕</span><div class="aviso-cuerpo"><p class="aviso-titulo">No se pudo leer la foto</p><p class="aviso-texto">El archivo está dañado o no es una imagen válida.</p></div></div></div></section>
+  <section><h2 class="titulo-bloque">Ventana modal</h2><div class="demo" style="align-items:stretch">
+  <div class="demo-col" style="flex:1 1 380px"><span class="demo-etiqueta">Confirmación irreversible</span>
+    <div class="velo estatico"><div class="modal modal-peligro" role="img" aria-label="Ejemplo de modal">
+      <div class="modal-cab"><h2>¿Terminar esta instancia?</h2></div>
+      <div class="modal-cuerpo"><p>Se borrarán los archivos temporales y se liberarán <strong>1,8 GB</strong>.</p><p style="color:var(--peligro);font-weight:700;font-size:var(--fs-s)">Esta acción no se puede deshacer.</p></div>
+      <div class="modal-pie"><button class="btn btn-secundario" type="button">Cancelar</button><button class="btn btn-peligro" type="button">Sí, terminar</button></div>
+    </div></div></div>
+  <div class="demo-col" style="flex:2 1 520px"><span class="demo-etiqueta">Visor de foto completa</span>
+    <div class="velo estatico"><div class="modal modal-grande" role="img" aria-label="Ejemplo de visor">
+      <div class="modal-cab"><h2>IMG_0102.jpg</h2><button class="btn btn-secundario btn-cerrar" type="button" aria-label="Cerrar">✕</button></div>
+      <div class="visor"><div style="width:100%;max-width:520px"><span class="foto f2 "><i class="fc v2" style="--x:14%;--y:24%;--s:17%;--h:28.3%"><i class="pts"></i></i><b class="caja" style="left:11.8%;top:21.0%;width:21.4%;height:34.3%"></b><i class="fc v3" style="--x:42%;--y:16%;--s:19%;--h:31.7%"><i class="pts"></i></i><b class="caja" style="left:39.8%;top:13.0%;width:23.4%;height:37.7%"></b><i class="fc v4" style="--x:70%;--y:26%;--s:11%;--h:18.3%"><i class="pts"></i></i><b class="caja mal" style="left:67.8%;top:23.0%;width:15.4%;height:24.3%"></b></span></div></div>
+      <div class="modal-cuerpo"><div class="leyenda-visor"><span>Rostro detectado</span><span class="mal">Rostro con fallo: muy pequeño</span></div></div>
+    </div></div></div>
+</div></section>
+  <section><h2 class="titulo-bloque">Barra de progreso</h2><div style="display:grid;gap:var(--espacio-5);max-width:560px">
+  <div><div class="progreso-etiqueta"><span>Fotos procesadas</span><strong>0 de 860</strong></div><div class="progreso" role="progressbar" aria-valuemin="0" aria-valuemax="860" aria-valuenow="0" aria-label="Inicio"><div class="progreso-barra" style="width:0%"></div></div></div>
+  <div><div class="progreso-etiqueta"><span>Fotos procesadas</span><strong>412 de 860</strong></div><div class="progreso" role="progressbar" aria-valuemin="0" aria-valuemax="860" aria-valuenow="412" aria-label="En curso"><div class="progreso-barra" style="width:48%"></div></div></div>
+  <div><div class="progreso-etiqueta"><span>Fotos procesadas</span><strong>860 de 860</strong></div><div class="progreso progreso-ok" role="progressbar" aria-valuemin="0" aria-valuemax="860" aria-valuenow="860" aria-label="Completo"><div class="progreso-barra" style="width:100%"></div></div></div>
+</div></section>
+  <section><h2 class="titulo-bloque">Selector, campos e interruptor</h2><div class="demo" style="max-width:760px">
+  <div class="campo" style="flex:1 1 320px"><label class="campo-etiqueta" for="s1">Selector</label><select id="s1" class="selector"><option>persona_5 (63 fotos)</option><option>persona_2 (84 fotos)</option></select></div>
+  <div class="campo" style="flex:1 1 320px"><label class="campo-etiqueta" for="s2">Selector de carpeta</label><div class="selector-carpeta"><input id="s2" class="entrada mono" readonly value="/home/usuario/Fotos"><button class="btn btn-secundario" type="button">Elegir carpeta…</button></div></div>
+  <div class="campo" style="flex:1 1 320px"><label class="campo-etiqueta" for="s3">Con error</label><input id="s3" class="entrada mono" aria-invalid="true" value="/home/usuario/no_existe"><span class="error-campo">No encontramos esa carpeta.</span></div>
+  <div class="campo" style="flex:1 1 320px"><label class="campo-etiqueta" for="s4">Deshabilitado</label><select id="s4" class="selector" disabled><option>persona_1</option></select></div>
+  <label class="interruptor"><input type="checkbox"><span class="interruptor-pista"></span>Ver puntos faciales (apagado)</label>
+  <label class="interruptor"><input type="checkbox" checked><span class="interruptor-pista"></span>Ver puntos faciales (encendido)</label>
+</div></section>
+  <section><h2 class="titulo-bloque">Estados: carga, vacío, error</h2><div class="demo" style="align-items:stretch">
+  <div class="demo-col" style="flex:1 1 280px"><span class="demo-etiqueta">Carga</span>
+    <div class="estado"><span class="giro" role="status" aria-label="Cargando"></span><h3>Buscando rostros…</h3><p>Esto puede tardar unos segundos.</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:8px"><div class="esqueleto" style="aspect-ratio:1"></div><div class="esqueleto" style="aspect-ratio:1"></div><div class="esqueleto" style="aspect-ratio:1"></div></div></div></div>
+  <div class="demo-col" style="flex:1 1 280px"><span class="demo-etiqueta">Vacío</span>
+    <div class="estado"><span class="estado-icono" aria-hidden="true">✓</span><h3>No hay pares sugeridos</h3><p>No encontramos carpetas que parezcan ser la misma persona. Puedes juntar dos carpetas a mano si lo necesitas.</p></div></div>
+  <div class="demo-col" style="flex:1 1 280px"><span class="demo-etiqueta">Error</span>
+    <div class="estado estado-error"><span class="estado-icono" aria-hidden="true">✕</span><h3>No se pudo cargar la corrección</h3><p style="color:var(--texto)">Revisa que la carpeta de trabajo siga disponible e inténtalo otra vez.</p><button class="btn btn-secundario" type="button">Reintentar</button></div></div>
+  <div class="demo-col" style="flex:1 1 280px"><span class="demo-etiqueta">Instancia terminada</span>
+    <div class="estado"><span class="estado-icono" aria-hidden="true" style="background:var(--ok);color:var(--sobre-ok)">✓</span><h3>Instancia terminada</h3><p>Se liberaron 1,8 GB de espacio.</p><button class="btn btn-primario" type="button">Crear nueva instancia</button></div></div>
+</div></section>
+  <section><h2 class="titulo-bloque">Colores de la paleta (variables)</h2><div class="muestras"><div class="muestra"><i style="background:var(--fondo)"></i><b>fondo</b><span>--fondo</span></div><div class="muestra"><i style="background:var(--superficie)"></i><b>superficie</b><span>--superficie</span></div><div class="muestra"><i style="background:var(--superficie-2)"></i><b>superficie-2</b><span>--superficie-2</span></div><div class="muestra"><i style="background:var(--superficie-3)"></i><b>superficie-3</b><span>--superficie-3</span></div><div class="muestra"><i style="background:var(--borde)"></i><b>borde</b><span>--borde</span></div><div class="muestra"><i style="background:var(--borde-fuerte)"></i><b>borde-fuerte</b><span>--borde-fuerte</span></div><div class="muestra"><i style="background:var(--texto)"></i><b>texto</b><span>--texto</span></div><div class="muestra"><i style="background:var(--texto-suave)"></i><b>texto-suave</b><span>--texto-suave</span></div><div class="muestra"><i style="background:var(--acento)"></i><b>acento</b><span>--acento</span></div><div class="muestra"><i style="background:var(--acento-hover)"></i><b>acento-hover</b><span>--acento-hover</span></div><div class="muestra"><i style="background:var(--acento-suave)"></i><b>acento-suave</b><span>--acento-suave</span></div><div class="muestra"><i style="background:var(--ok)"></i><b>ok</b><span>--ok</span></div><div class="muestra"><i style="background:var(--ok-suave)"></i><b>ok-suave</b><span>--ok-suave</span></div><div class="muestra"><i style="background:var(--aviso)"></i><b>aviso</b><span>--aviso</span></div><div class="muestra"><i style="background:var(--aviso-suave)"></i><b>aviso-suave</b><span>--aviso-suave</span></div><div class="muestra"><i style="background:var(--peligro)"></i><b>peligro</b><span>--peligro</span></div><div class="muestra"><i style="background:var(--peligro-suave)"></i><b>peligro-suave</b><span>--peligro-suave</span></div><div class="muestra"><i style="background:var(--peligro-fuerte)"></i><b>peligro-fuerte</b><span>--peligro-fuerte</span></div><div class="muestra"><i style="background:var(--foco)"></i><b>foco</b><span>--foco</span></div></div></section>
+</main>
+
+<script src="js/vista-previa.js"></script>
+</body>
+</html>

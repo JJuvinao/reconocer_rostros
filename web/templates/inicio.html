@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block titulo %}Carpetas · Organizador de fotos por rostro{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/selector.css') }}">
+{% endblock %}
+
+{% block contenido %}
+    <div id="vista-inicio">
+        <div class="titulo-pantalla">
+            <h1>Elige las carpetas</h1>
+        </div>
+        <p class="subtitulo">Indica dónde están las fotos originales y dónde se guardará el trabajo. Todo ocurre en este computador, sin internet.</p>
+
+        <div class="inicio">
+            <div class="col">
+                <section class="tarjeta" aria-labelledby="t-orig">
+                    <h2 id="t-orig">1. Carpeta de fotos originales</h2>
+                    <div class="campo">
+                        <label class="campo-etiqueta" for="originales">Ruta de la carpeta</label>
+                        <div class="selector-carpeta">
+                            <input id="originales" class="entrada mono" type="text" readonly placeholder="Ninguna carpeta elegida">
+                            <button id="btn-elegir-originales" type="button" class="btn btn-secundario">Elegir carpeta…</button>
+                        </div>
+                        <p class="campo-ayuda">Los originales no se modifican.</p>
+                    </div>
+                </section>
+
+                <section class="tarjeta" aria-labelledby="t-trab">
+                    <h2 id="t-trab">2. Carpeta de trabajo</h2>
+                    <div class="campo">
+                        <label class="campo-etiqueta" for="ruta-instancia">Ruta de la carpeta</label>
+                        <div class="selector-carpeta">
+                            <input id="ruta-instancia" class="entrada mono" type="text" readonly placeholder="Ninguna carpeta elegida">
+                            <button id="btn-elegir-instancia" type="button" class="btn btn-secundario">Elegir carpeta…</button>
+                            <button id="btn-nueva-carpeta-trabajo" type="button" class="btn btn-secundario">Crear carpeta nueva</button>
+                        </div>
+                        <p class="campo-ayuda">Aquí se crearán las carpetas persona_1, persona_2…</p>
+                    </div>
+
+                    <div id="aviso-contenido" class="aviso aviso-alerta oculto" role="alert">
+                        <span class="aviso-icono" aria-hidden="true">!</span>
+                        <div class="aviso-cuerpo">
+                            <p class="aviso-titulo">Esta carpeta ya tiene contenido</p>
+                            <p id="aviso-texto" class="aviso-texto">La carpeta seleccionada ya tiene contenido. Si continúas, podría mezclarse con el trabajo nuevo.</p>
+                            <div class="aviso-acciones">
+                                <button id="btn-cambiar-ruta" type="button" class="btn btn-primario">Cambiar ruta</button>
+                                <button id="btn-continuar" type="button" class="btn btn-secundario">Continuar</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <p id="mensaje-error" class="aviso aviso-peligro oculto" role="alert"></p>
+
+                <div class="pie-accion">
+                    <span id="ayuda-empezar" class="texto oculto">Resuelve el aviso de arriba para poder empezar.</span>
+                    <button id="btn-crear" type="button" class="btn btn-primario btn-grande" disabled>Empezar</button>
+                </div>
+            </div>
+
+            <aside class="col" aria-label="Reabrir una instancia">
+                <section class="tarjeta">
+                    <h2>Reabrir una instancia</h2>
+                    <p class="ayuda">Continúa donde lo dejaste, sin volver a analizar las fotos.</p>
+                    <div class="campo">
+                        <label class="campo-etiqueta" for="ruta-reabrir">Ruta de la instancia</label>
+                        <input id="ruta-reabrir" class="entrada mono" type="text" placeholder="/ruta/a/tu/instancia">
+                    </div>
+                    <div class="aviso-acciones">
+                        <button id="btn-abrir" type="button" class="btn btn-secundario">Reabrir instancia existente</button>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    <div id="panel-progreso" class="oculto">
+        <div class="titulo-pantalla">
+            <h1>Analizando las fotos</h1>
+        </div>
+        <p class="subtitulo">Estamos buscando los rostros de cada foto. Puedes dejar esta ventana abierta; no hace falta hacer nada.</p>
+
+        <div class="inicio">
+            <div class="col">
+                <section class="tarjeta" aria-labelledby="t-prog">
+                    <h2 id="t-prog">Progreso</h2>
+                    <div>
+                        <div class="progreso-etiqueta">
+                            <span>Fotos procesadas</span>
+                            <strong id="texto-progreso">0 de 0</strong>
+                        </div>
+                        <div class="progreso" role="progressbar" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-label="Fotos procesadas" id="barra-progreso-contenedor">
+                            <div id="barra-progreso-relleno" class="progreso-barra" style="width:0%"></div>
+                        </div>
+                        <progress id="barra-progreso" class="solo-lectura" value="0" max="1"></progress>
+                    </div>
+                    <p id="texto-porcentaje" class="ayuda">0 % completado</p>
+                    <div class="pie-accion">
+                        <span class="texto">Si cierras el programa, el avance se guarda.</span>
+                    </div>
+                </section>
+                <p id="error-progreso" class="aviso aviso-peligro oculto" role="alert"></p>
+            </div>
+
+            <aside class="col">
+                <section class="tarjeta">
+                    <h2>Carpetas elegidas</h2>
+                    <div class="campo">
+                        <label class="campo-etiqueta" for="orig-elegida">Fotos originales</label>
+                        <input id="orig-elegida" class="entrada mono" type="text" disabled>
+                    </div>
+                    <div class="campo">
+                        <label class="campo-etiqueta" for="trab-elegida">Carpeta de trabajo</label>
+                        <input id="trab-elegida" class="entrada mono" type="text" disabled>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    <div id="modal-selector" class="velo oculto" role="dialog" aria-modal="true" aria-labelledby="selector-titulo">
+        <div class="modal modal-grande">
+            <div class="modal-cab">
+                <h2 id="selector-titulo">Elegir carpeta</h2>
+            </div>
+            <div class="modal-cuerpo">
+                <div class="selector-barra">
+                    <select id="selector-raiz" class="selector oculto" aria-label="Unidad"></select>
+                    <button id="selector-btn-inicio" type="button" class="btn btn-secundario">Inicio</button>
+                    <button id="selector-btn-subir" type="button" class="btn btn-secundario">Subir un nivel</button>
+                    <span id="selector-ruta-actual" class="selector-ruta"></span>
+                </div>
+
+                <div id="selector-lista" class="selector-lista"></div>
+                <p id="selector-apoyo" class="campo-ayuda"></p>
+                <p id="selector-error" class="error-campo oculto" role="alert"></p>
+
+                <div id="selector-nueva-caja" class="selector-nueva oculto">
+                    <input type="text" id="selector-input-nueva" class="entrada" placeholder="Nombre de la nueva carpeta">
+                    <button id="selector-btn-crear-nueva" type="button" class="btn btn-primario">Crear</button>
+                </div>
+            </div>
+            <div class="modal-pie selector-pie">
+                <button id="selector-btn-nueva" type="button" class="btn btn-secundario">Nueva carpeta</button>
+                <div class="modal-pie-derecha">
+                    <button id="selector-btn-cancelar" type="button" class="btn btn-secundario">Cancelar</button>
+                    <button id="selector-btn-seleccionar" type="button" class="btn btn-primario">Seleccionar esta carpeta</button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/selector.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/inicio.js') }}"></script>
+{% endblock %}

@@ -1,7 +1,7 @@
 import math
 
 
-TOLERANCIA_DEFECTO = 0.58
+TOLERANCIA_DEFECTO = 0.6
 
 
 def agrupar_caras(resultados, tolerancia=TOLERANCIA_DEFECTO):

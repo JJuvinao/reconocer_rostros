@@ -6,7 +6,7 @@ from pathlib import Path
 from flask import Flask, render_template_string, request, jsonify, send_file
 
 from agrupar_caras import TOLERANCIA_DEFECTO, agrupar_caras
-from codificar_caras import codificar_foto
+from codificar_caras import codificar_fotos_en_paralelo
 
 EXTENSIONES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 
@@ -67,6 +67,12 @@ td.codigo { font-family: monospace; font-size: 0.75rem; color: #555; max-width: 
 .fotos-grupo { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
 .foto-grupo { width: 130px; font-size: 0.8rem; overflow-wrap: anywhere; }
 .foto-grupo img { width: 110px; height: 110px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 5px; }
+button.boton-miniatura { background: transparent; border: 0; padding: 0; }
+button.boton-miniatura:hover { background: transparent; opacity: 0.85; }
+dialog.modal-foto { width: min(92vw, 1100px); max-width: 1100px; max-height: 90vh; padding: 16px; border: 0; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+dialog.modal-foto::backdrop { background: rgba(0,0,0,0.7); }
+.modal-foto-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.modal-foto-imagen { display: block; max-width: 100%; max-height: 75vh; width: auto; height: auto; object-fit: contain; margin: 0 auto; }
 summary.card-header { cursor: pointer; user-select: none; }
 """
 HTML_INICIO = """<!DOCTYPE html>
@@ -143,6 +149,13 @@ HTML_INICIO = """<!DOCTYPE html>
             <div id="agrupaciones-caras" class="grupos-caras"></div>
         </div>
     </div>
+    <dialog id="modal-foto-completa" class="modal-foto" aria-labelledby="modal-foto-titulo">
+        <div class="modal-foto-cabecera">
+            <h2 id="modal-foto-titulo">Foto completa</h2>
+            <button type="button" class="secondary" onclick="cerrarFotoCompleta()">Cerrar</button>
+        </div>
+        <img id="modal-foto-imagen" class="modal-foto-imagen" alt="">
+    </dialog>
 </div>
 """
 
@@ -317,12 +330,20 @@ async function agruparCaras() {
             grupo.fotos.forEach(function(foto) {
                 const elemento = document.createElement('div');
                 elemento.className = 'foto-grupo';
+                const botonImagen = document.createElement('button');
+                botonImagen.type = 'button';
+                botonImagen.className = 'boton-miniatura';
+                botonImagen.setAttribute('aria-label', 'Ver foto completa: ' + foto.nombre);
                 const imagen = document.createElement('img');
                 imagen.src = foto.miniatura;
                 imagen.alt = 'Miniatura del rostro en ' + foto.nombre;
+                botonImagen.appendChild(imagen);
+                botonImagen.addEventListener('click', function() {
+                    mostrarFotoCompleta(foto.foto_completa, foto.nombre);
+                });
                 const nombre = document.createElement('span');
                 nombre.textContent = foto.nombre;
-                elemento.appendChild(imagen);
+                elemento.appendChild(botonImagen);
                 elemento.appendChild(nombre);
                 fotos.appendChild(elemento);
             });
@@ -341,6 +362,26 @@ async function agruparCaras() {
         boton.disabled = false;
     }
 }
+
+function mostrarFotoCompleta(url, nombre) {
+    const dialogo = document.getElementById('modal-foto-completa');
+    const imagen = document.getElementById('modal-foto-imagen');
+    document.getElementById('modal-foto-titulo').textContent = nombre;
+    imagen.alt = 'Foto completa: ' + nombre;
+    imagen.src = url;
+    dialogo.showModal();
+}
+
+function cerrarFotoCompleta() {
+    document.getElementById('modal-foto-completa').close();
+}
+
+document.getElementById('modal-foto-completa').addEventListener('click', function(event) {
+    if (event.target === this) this.close();
+});
+document.getElementById('modal-foto-completa').addEventListener('close', function() {
+    document.getElementById('modal-foto-imagen').removeAttribute('src');
+});
 
 async function exportarLista() {
     const res = await fetch('/exportar');
@@ -483,11 +524,10 @@ def procesar_hilo(fotos):
     caras_totales = []
     try:
         total = len(fotos)
-        for i, foto in enumerate(fotos, 1):
-            with estado_lock:
-                estado["progreso_actual"] = i - 1
-                estado["log_ultimo"] = f"[{i}/{total}] Procesando {foto.name}..."
-            caras = codificar_foto(foto)
+        with estado_lock:
+            estado["log_ultimo"] = f"Codificando {total} fotos en paralelo..."
+        caras_por_foto = codificar_fotos_en_paralelo(fotos)
+        for i, (foto, caras) in enumerate(zip(fotos, caras_por_foto), 1):
             for cara in caras:
                 entrada = {
                     "numero": len(caras_totales) + 1,
@@ -500,6 +540,7 @@ def procesar_hilo(fotos):
                     estado["resultados"].append(entrada)
             with estado_lock:
                 estado["progreso_actual"] = i
+                estado["log_ultimo"] = f"[{i}/{total}] Procesada {foto.name}."
         with estado_lock:
             estado["terminado"] = True
             estado["total_caras"] = len(caras_totales)
@@ -586,6 +627,7 @@ def agrupar():
             fotos.append({
                 "nombre": Path(ruta).name,
                 "miniatura": f"/miniatura/{cara['numero']}",
+                "foto_completa": f"/foto_completa/{cara['numero']}",
             })
         if not fotos:
             continue
@@ -638,6 +680,21 @@ def miniatura(numero):
         return jsonify({"ok": False, "error": f"No se pudo crear la miniatura: {e}"}), 500
 
     return send_file(memoria, mimetype="image/jpeg")
+
+@app.route('/foto_completa/<int:numero>')
+def foto_completa(numero):
+    with estado_lock:
+        cara = next(
+            (dict(resultado) for resultado in estado["resultados"] if resultado["numero"] == numero),
+            None,
+        )
+    if cara is None:
+        return jsonify({"ok": False, "error": "No se encontró esa cara"}), 404
+
+    ruta = Path(cara["foto"])
+    if not ruta.is_file():
+        return jsonify({"ok": False, "error": "La foto original ya no está disponible"}), 404
+    return send_file(ruta, as_attachment=False, conditional=True)
 
 if __name__ == "__main__":
     app.run(debug=False, host="127.0.0.1", port=5000)

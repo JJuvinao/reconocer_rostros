@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block titulo %}Revisión del mapeo · Organizador de fotos por rostro{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/revision.css') }}">
+{% endblock %}
+
+{% block contenido %}
+    <div class="titulo-pantalla">
+        <h1>Revisión del mapeo</h1>
+        <div class="acciones">
+            <label class="interruptor" for="chk-puntos-rev">
+                <input type="checkbox" id="chk-puntos-rev" checked>
+                <span class="interruptor-pista" aria-hidden="true"></span>
+                <span>Ver puntos faciales</span>
+            </label>
+        </div>
+    </div>
+    <p id="resumen-texto" class="subtitulo">Cargando resultados...</p>
+
+    <section class="resumen" aria-label="Resumen del mapeo">
+        <div class="dato">
+            <span id="stat-total" class="dato-valor">0</span>
+            <span class="dato-etiqueta">Fotos en total</span>
+        </div>
+        <div class="dato bien">
+            <span id="stat-bien" class="dato-valor">0</span>
+            <span class="dato-etiqueta">Fotos detectadas bien</span>
+        </div>
+        <div class="dato mal">
+            <span id="stat-problemas" class="dato-valor">0</span>
+            <span class="dato-etiqueta">Fotos con problemas</span>
+        </div>
+        <div class="dato">
+            <span id="stat-rostros" class="dato-valor">0</span>
+            <span class="dato-etiqueta">Rostros encontrados</span>
+        </div>
+    </section>
+
+    <p id="mensaje-error" class="aviso aviso-peligro oculto" role="alert"></p>
+
+    <section id="panel-datos-perdidos" class="aviso aviso-alerta oculto" role="alert">
+        <span class="aviso-icono" aria-hidden="true">!</span>
+        <div class="aviso-cuerpo">
+            <p class="aviso-titulo">Faltan los datos temporales</p>
+            <p id="texto-datos-perdidos" class="aviso-texto">No se encontraron los datos temporales de la instancia.</p>
+            <div class="aviso-acciones">
+                <button id="btn-volver-mapear" type="button" class="btn btn-primario">Volver a mapear</button>
+                <a href="/" class="btn btn-secundario">Crear nueva instancia</a>
+            </div>
+            <p id="progreso-remapeo" class="aviso-texto oculto"></p>
+        </div>
+    </section>
+
+    <div class="mapeo">
+        <section class="panel" aria-labelledby="tit-bien">
+            <div class="panel-cab">
+                <span class="marca-estado" aria-hidden="true"></span>
+                <h2 id="tit-bien">Detectadas correctamente</h2>
+                <span id="conteo-bien" class="chip">0</span>
+            </div>
+            <div class="panel-cuerpo">
+                <div id="lista-bien" class="lista-fotos-rev"></div>
+            </div>
+        </section>
+
+        <section class="panel problemas" aria-labelledby="tit-prob">
+            <div class="panel-cab">
+                <span class="marca-estado" aria-hidden="true"></span>
+                <h2 id="tit-prob">Con problemas</h2>
+            </div>
+            <div class="panel-cuerpo">
+                <div class="subseccion">
+                    <h3>Grupales fallidas <span id="conteo-grupales" class="chip">0</span></h3>
+                    <div id="lista-grupales" class="lista-fotos-rev"></div>
+                </div>
+                <div class="subseccion">
+                    <h3>Individuales fallidas <span id="conteo-individuales" class="chip">0</span></h3>
+                    <div id="lista-individuales" class="lista-fotos-rev"></div>
+                </div>
+                <div class="subseccion">
+                    <h3>Sin rostro o con error <span id="conteo-sin-rostro" class="chip">0</span></h3>
+                    <div id="lista-sin-rostro" class="lista-fotos-rev"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="barra-accion">
+        <span class="texto">Revisa los recortes antes de continuar. Los rostros con borde rojo no se usarán para agrupar.</span>
+        <button id="btn-continuar-comparacion" type="button" class="btn btn-primario btn-grande">Continuar a comparación</button>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/revision.js') }}"></script>
+{% endblock %}

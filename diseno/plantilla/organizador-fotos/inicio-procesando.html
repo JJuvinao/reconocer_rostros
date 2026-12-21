@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" data-paleta="azul" data-tema="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analizando · Organizador de fotos por rostro</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/temas/azul.css">
+<link rel="stylesheet" href="css/temas/calida.css">
+<link rel="stylesheet" href="css/temas/violeta.css">
+</head>
+<body>
+<header class="cabecera">
+  <a class="marca" href="index.html" style="text-decoration:none"><span class="marca-logo" aria-hidden="true"></span><span>Fotos por rostro</span></a>
+  <ol class="pasos" aria-label="Pasos del proceso">
+<li class="paso hecho"><a class="paso-enlace" href="inicio.html"><span class="paso-num" aria-hidden="true"><span>1</span></span><span class="paso-texto">Carpetas<span class="solo-lectura"> (completado)</span></span></a></li>
+<li class="paso actual"><a class="paso-enlace" href="inicio-procesando.html" aria-current="step"><span class="paso-num" aria-hidden="true"><span>2</span></span><span class="paso-texto">Mapeo</span></a></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>3</span></span><span class="paso-texto">Revisión<span class="solo-lectura"> (pendiente)</span></span></span></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>4</span></span><span class="paso-texto">Organizar<span class="solo-lectura"> (pendiente)</span></span></span></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>5</span></span><span class="paso-texto">Corrección<span class="solo-lectura"> (pendiente)</span></span></span></li>
+<li class="paso pendiente"><span class="paso-enlace" aria-disabled="true"><span class="paso-num" aria-hidden="true"><span>6</span></span><span class="paso-texto">Terminar<span class="solo-lectura"> (pendiente)</span></span></span></li>
+</ol>
+</header>
+<main class="pagina">
+  <div class="titulo-pantalla"><h1>Analizando las fotos</h1></div>
+  <p class="subtitulo">Estamos buscando los rostros de cada foto. Puedes dejar esta ventana abierta; no hace falta hacer nada.</p>
+
+  <div class="inicio">
+    <div class="col">
+      <section class="tarjeta" aria-labelledby="t-prog">
+        <h2 id="t-prog">Progreso</h2>
+        <div>
+          <div class="progreso-etiqueta"><span>Fotos procesadas</span><strong>412 de 860</strong></div>
+          <div class="progreso" role="progressbar" aria-valuemin="0" aria-valuemax="860" aria-valuenow="412" aria-label="Fotos procesadas"><div class="progreso-barra" style="width:48%"></div></div>
+        </div>
+        <p class="ayuda">Última foto analizada: <span style="font-family:var(--fuente-mono)">IMG_0412.jpg</span> · 48 % completado</p>
+        <div class="pie-accion"><span class="texto">Si cierras el programa, el avance se guarda.</span><button type="button" class="btn btn-secundario">Pausar</button></div>
+      </section>
+    </div>
+    <aside class="col">
+      <section class="tarjeta">
+        <h2>Carpetas elegidas</h2>
+        <div class="campo"><label class="campo-etiqueta" for="o2">Fotos originales</label><input id="o2" class="entrada mono" disabled value="/home/usuario/Fotos/Boda_Laura_y_Andres"></div>
+        <div class="campo"><label class="campo-etiqueta" for="t2">Carpeta de trabajo</label><input id="t2" class="entrada mono" disabled value="/home/usuario/Trabajos/boda_laura"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<script src="js/vista-previa.js"></script>
+</body>
+</html>
