@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block titulo %}Diagnóstico de parámetros · Organizador de fotos por rostro{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/diagnostico.css') }}">
+{% endblock %}
+
+{% block contenido %}
+    <div class="titulo-pantalla">
+        <h1>Diagnóstico de parámetros</h1>
+        <a href="/correccion" class="btn btn-secundario">Volver a corrección</a>
+    </div>
+    <p class="subtitulo">
+        Usa fotos revisadas y etiquetas reales para evaluar las distancias. Este diagnóstico no modifica
+        parámetros ni reorganiza las fotos automáticamente.
+    </p>
+    <p class="ayuda">
+        El barrido compara candidatos para <code>UMBRAL_PERSONA</code>. No ajusta automáticamente ese valor
+        ni los demás parámetros de <code>config.py</code>.
+    </p>
+
+    <p id="diagnostico-error" class="aviso aviso-peligro oculto" role="alert"></p>
+    <p id="diagnostico-estado" class="aviso aviso-info oculto" role="status"></p>
+
+    <section class="tarjeta diagnostico-paso">
+        <h2>1. Crear la plantilla de etiquetas</h2>
+        <p class="ayuda">
+            Se generará una hoja local con los rostros detectados y un JSON vacío. Identifica cada rostro
+            con el mismo nombre si pertenece a la misma persona; usa <code>null</code> si no puedes identificarlo.
+        </p>
+        <button id="btn-generar-plantilla" type="button" class="btn btn-primario">
+            Generar hoja y plantilla
+        </button>
+        <div id="enlaces-plantilla" class="diagnostico-enlaces oculto">
+            <a id="enlace-hoja" class="btn btn-secundario" target="_blank" rel="noopener">Abrir hoja de rostros</a>
+            <a id="enlace-etiquetas" class="btn btn-secundario" download>Descargar JSON de etiquetas</a>
+            <span id="conteo-rostros" class="chip"></span>
+        </div>
+    </section>
+
+    <section class="tarjeta diagnostico-paso">
+        <h2>2. Analizar etiquetas</h2>
+        <p class="ayuda">
+            Completa el JSON descargado y cárgalo aquí. Se calcula AUC, distribución de distancias
+            y el barrido de UPGMA con y sin la regla que evita unir dos rostros de la misma foto.
+        </p>
+        <form id="form-diagnostico" class="diagnostico-formulario">
+            <label class="campo" for="archivo-etiquetas">
+                <span class="campo-etiqueta">Archivo JSON completado</span>
+                <input id="archivo-etiquetas" name="etiquetas" class="entrada" type="file" accept=".json,application/json" required>
+            </label>
+            <button id="btn-analizar" type="submit" class="btn btn-primario">Analizar etiquetas</button>
+        </form>
+    </section>
+
+    <section id="resultado-diagnostico" class="tarjeta diagnostico-paso oculto" aria-live="polite">
+        <h2>Resultados</h2>
+        <a id="btn-descargar-resultados" class="btn btn-secundario" download>
+            Descargar resultados (JSON)
+        </a>
+        <p id="resumen-diagnostico" class="ayuda"></p>
+        <p id="auc-diagnostico" class="diagnostico-auc"></p>
+        <div class="diagnostico-distribuciones">
+            <section>
+                <h3>Misma persona</h3>
+                <div id="distancias-misma"></div>
+            </section>
+            <section>
+                <h3>Personas distintas</h3>
+                <div id="distancias-distinta"></div>
+            </section>
+        </div>
+        <div class="tabla-contenedor">
+            <table class="tabla-diagnostico">
+                <thead>
+                    <tr>
+                        <th>Umbral</th>
+                        <th colspan="3">Con regla de una persona por foto</th>
+                        <th colspan="3">Sin regla</th>
+                    </tr>
+                    <tr>
+                        <th></th>
+                        <th>Personas</th><th>Repartidas</th><th>Mezcladas</th>
+                        <th>Personas</th><th>Repartidas</th><th>Mezcladas</th>
+                    </tr>
+                </thead>
+                <tbody id="filas-barrido"></tbody>
+            </table>
+        </div>
+        <p class="ayuda">
+            El resultado es una guía para revisar los umbrales. Los valores provisionales de <code>config.py</code>
+            y las carpetas existentes no se modificaron.
+        </p>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/diagnostico.js') }}"></script>
+{% endblock %}

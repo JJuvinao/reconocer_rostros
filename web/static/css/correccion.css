@@ -45,3 +45,15 @@
     flex-direction: column;
     gap: var(--espacio-2);
 }
+
+.renombrar-carpeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--espacio-2);
+    margin-bottom: var(--espacio-4);
+}
+
+.renombrar-carpeta .campo {
+    flex: 1 1 240px;
+}

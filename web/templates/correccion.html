@@ -17,9 +17,14 @@
                 <span>Ver puntos faciales</span>
             </label>
             <button id="btn-deshacer" type="button" class="btn btn-secundario" disabled>Deshacer</button>
+            <a href="/diagnostico" class="btn btn-secundario">Calibrar parámetros</a>
             <a href="/final" class="btn btn-secundario">Volver al informe</a>
         </div>
     </div>
+    <p class="ayuda">
+        Cuando confirmes que una carpeta contiene a una sola persona, puedes cambiar su nombre aquí.
+        El nombre también se cambiará en la carpeta de salida.
+    </p>
 
     <div class="pestanas" role="tablist">
         <button id="tab-mezclas" type="button" class="pestana" role="tab" aria-selected="true">
@@ -30,6 +35,9 @@
         </button>
         <button id="tab-sin-rostro" type="button" class="pestana" role="tab" aria-selected="false">
             Fotos sin rostro <span id="conteo-sin-rostro" class="contador">0</span>
+        </button>
+        <button id="tab-revisar" type="button" class="pestana" role="tab" aria-selected="false">
+            Fotos por revisar <span id="conteo-revisar" class="contador">0</span>
         </button>
     </div>
 
@@ -138,6 +146,17 @@
                 el original de la carpeta de entrada se conserva y la acción se puede deshacer.
             </p>
             <div id="lista-sin-rostro-corr" class="rejilla-sin-rostro"></div>
+        </div>
+    </section>
+
+    <section id="vista-revisar" class="bloque-pila oculto">
+        <div class="tarjeta">
+            <h2>Fotos por revisar</h2>
+            <p class="ayuda">
+                Estas fotos no se pudieron asignar automáticamente. Revísalas y, si identificas a la persona,
+                puedes mover la copia a su carpeta. El original se conserva.
+            </p>
+            <div id="lista-revisar-corr" class="rejilla-sin-rostro"></div>
         </div>
     </section>
 

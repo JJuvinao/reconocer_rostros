@@ -10,6 +10,7 @@ from organizador.correccion.operaciones import (
     juntar,
     marcar_distintas,
     reubicar,
+    renombrar_persona,
     sacar,
 )
 from organizador.instancia import ErrorInstancia, Instancia
@@ -101,6 +102,56 @@ def test_eliminar_sin_rostro_rechaza_otra_carpeta(tmp_path):
 
     assert (inst.fotos_dir / "persona_1" / "persona.jpg").is_file()
     assert cargar(inst.datos_dir).version == 0
+
+
+def test_renombrar_persona_cambia_carpeta_y_deshacer_la_restaura(tmp_path):
+    inst = _preparar_instancia(tmp_path, {
+        "persona_1": [("f1", "a.jpg", 0), ("f2", "b.jpg", 0)],
+        "persona_2": [("f3", "c.jpg", 0)],
+    })
+    antes = _arbol_fotos(inst)
+
+    estado = renombrar_persona(inst, "persona_1", "Ana Pérez")
+
+    assert not (inst.fotos_dir / "persona_1").exists()
+    assert sorted(p.name for p in (inst.fotos_dir / "Ana Pérez").iterdir()) == ["a.jpg", "b.jpg"]
+    assert {u.carpeta for u in estado.ubicaciones.values()} == {"Ana Pérez", "persona_2"}
+    assert "Ana Pérez" in estado.carpetas_persona
+    assert cargar(inst.datos_dir).carpetas_persona == {"Ana Pérez"}
+    assert inst.leer_informe()["carpetas_persona"] == ["Ana Pérez", "persona_2"]
+
+    deshacer(inst)
+
+    assert _arbol_fotos(inst) == antes
+    assert {u.carpeta for u in cargar(inst.datos_dir).ubicaciones.values()} == {
+        "persona_1",
+        "persona_2",
+    }
+
+
+@pytest.mark.parametrize("nombre", ["", "../afuera", "por_organizar", "a/b", "x" * 81])
+def test_renombrar_persona_rechaza_nombre_invalido(tmp_path, nombre):
+    inst = _preparar_instancia(tmp_path, {
+        "persona_1": [("f1", "a.jpg", 0)],
+    })
+
+    with pytest.raises(ErrorInstancia):
+        renombrar_persona(inst, "persona_1", nombre)
+
+    assert (inst.fotos_dir / "persona_1" / "a.jpg").is_file()
+    assert cargar(inst.datos_dir).version == 0
+
+
+def test_renombrar_persona_no_permite_colision(tmp_path):
+    inst = _preparar_instancia(tmp_path, {
+        "persona_1": [("f1", "a.jpg", 0)],
+        "persona_2": [("f2", "b.jpg", 0)],
+    })
+
+    with pytest.raises(ErrorInstancia, match="Ya existe"):
+        renombrar_persona(inst, "persona_1", "persona_2")
+
+    assert (inst.fotos_dir / "persona_1" / "a.jpg").is_file()
 
 
 def test_persona_nueva_usa_siguiente_numero(tmp_path):

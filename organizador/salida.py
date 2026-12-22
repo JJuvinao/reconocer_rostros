@@ -142,5 +142,11 @@ def organizar_salida(instancia: Instancia, resultado: ResultadoComparacion) -> I
         total_salida=total_salida,
         por_carpeta=por_carpeta,
     )
-    instancia.guardar_informe(asdict(informe))
+    datos_informe = asdict(informe)
+    datos_informe["carpetas_persona"] = [
+        nombre
+        for nombre, foto_ids in asignaciones
+        if nombre.startswith("persona_") and foto_ids
+    ]
+    instancia.guardar_informe(datos_informe)
     return informe

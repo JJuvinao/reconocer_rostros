@@ -1,0 +1,67 @@
+.diagnostico-paso {
+    margin-top: var(--espacio-5);
+}
+
+.diagnostico-enlaces,
+.diagnostico-formulario {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--espacio-3);
+}
+
+.diagnostico-formulario .campo {
+    flex: 1 1 280px;
+}
+
+.diagnostico-distribuciones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--espacio-4);
+    margin: var(--espacio-4) 0;
+}
+
+.diagnostico-distribuciones section {
+    min-width: 0;
+    padding: var(--espacio-3);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-m);
+    background: var(--superficie-2);
+}
+
+.diagnostico-distribuciones h3 {
+    margin-bottom: var(--espacio-2);
+}
+
+.diagnostico-auc {
+    font-weight: 700;
+}
+
+.tabla-contenedor {
+    overflow-x: auto;
+}
+
+.tabla-diagnostico {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-s);
+}
+
+.tabla-diagnostico th,
+.tabla-diagnostico td {
+    padding: var(--espacio-2);
+    border: 1px solid var(--borde);
+    text-align: center;
+    white-space: nowrap;
+}
+
+.tabla-diagnostico th {
+    background: var(--superficie-2);
+}
+
+@media (max-width: 560px) {
+    .diagnostico-formulario .btn,
+    .diagnostico-enlaces .btn {
+        width: 100%;
+    }
+}

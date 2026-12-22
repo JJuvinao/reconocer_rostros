@@ -40,6 +40,10 @@
     function mostrarInforme(informe) {
         const porCarpeta = informe.por_carpeta || {};
         const entradas = Object.entries(porCarpeta);
+        const carpetasPersona = new Set(
+            informe.carpetas_persona ||
+            entradas.map(([carpeta]) => carpeta).filter((carpeta) => carpeta.startsWith("persona_"))
+        );
         let enPersonas = 0;
         let cantPersonas = 0;
         let enPorOrganizar = 0;
@@ -50,7 +54,7 @@
             if (cantidad > maxFotos) {
                 maxFotos = cantidad;
             }
-            if (carpeta.startsWith("persona_")) {
+            if (carpetasPersona.has(carpeta)) {
                 cantPersonas += 1;
                 enPersonas += cantidad;
             } else if (carpeta === "por_organizar") {

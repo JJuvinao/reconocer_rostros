@@ -28,7 +28,7 @@ NUM_PROCESOS = None
 
 # Umbrales de distancia dlib, pendientes de diagnóstico.
 DUPLICADO_DIST_MAX = 0.50  # PROVISIONAL: calibrar con herramientas/diagnostico.py
-UMBRAL_PERSONA = 0.55  # PROVISIONAL: calibrar con herramientas/diagnostico.py
+UMBRAL_PERSONA = 0.50  # PROVISIONAL: calibrar con herramientas/diagnostico.py
 UMBRAL_SEGURA = 0.47  # PROVISIONAL: calibrar con herramientas/diagnostico.py
 MARGEN_SEGURA = 0.05  # PROVISIONAL: calibrar con herramientas/diagnostico.py
 UMBRAL_UNION = 0.60  # PROVISIONAL: calibrar con herramientas/diagnostico.py

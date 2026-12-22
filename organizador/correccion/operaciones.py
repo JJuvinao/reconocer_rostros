@@ -3,11 +3,13 @@
 from dataclasses import asdict
 from pathlib import Path
 import shutil
+import unicodedata
 
 from organizador.correccion.estado import (
     EstadoCorreccion,
     Ubicacion,
     cargar,
+    es_carpeta_persona,
     guardar,
 )
 from organizador.instancia import ErrorInstancia, Instancia
@@ -39,11 +41,20 @@ def _actualizar_informe(inst: Instancia, estado: EstadoCorreccion) -> None:
     }
     informe["por_carpeta"] = por_carpeta
     informe["total_salida"] = len(estado.ubicaciones)
+    informe["carpetas_persona"] = sorted({
+        u.carpeta
+        for u in estado.ubicaciones.values()
+        if es_carpeta_persona(estado, u.carpeta)
+    })
     inst.guardar_informe(informe)
 
 
-def _limpiar_si_vacia(inst: Instancia, carpeta: str) -> None:
-    if not (carpeta.startswith("persona_") or carpeta == "por_organizar"):
+def _limpiar_si_vacia(
+    inst: Instancia,
+    carpeta: str,
+    estado: EstadoCorreccion,
+) -> None:
+    if not (es_carpeta_persona(estado, carpeta) or carpeta == "por_organizar"):
         return
     ruta = inst.fotos_dir / carpeta
     if ruta.is_dir() and not any(ruta.iterdir()):
@@ -127,7 +138,7 @@ def _ejecutar_movimientos(
         )
 
     for c in carpetas_origen:
-        _limpiar_si_vacia(inst, c)
+        _limpiar_si_vacia(inst, c, estado)
 
     return cambios
 
@@ -214,6 +225,95 @@ def eliminar_sin_rostro(inst: Instancia, foto_id: str) -> EstadoCorreccion:
         estado.version -= 1
         estado.historial.pop()
         shutil.move(str(archivo_papelera), str(origen))
+        raise
+    _actualizar_informe(inst, estado)
+    return estado
+
+
+def renombrar_persona(
+    inst: Instancia,
+    carpeta: str,
+    nuevo_nombre: str,
+) -> EstadoCorreccion:
+    """Renombra una carpeta de persona sin perder su identidad en la corrección."""
+    _verificar_organizada(inst)
+    estado = cargar(inst.datos_dir)
+    nuevo_nombre = unicodedata.normalize("NFC", nuevo_nombre).strip()
+    if (
+        not nuevo_nombre
+        or len(nuevo_nombre) > 80
+        or nuevo_nombre in {".", ".."}
+        or "/" in nuevo_nombre
+        or "\\" in nuevo_nombre
+        or any(unicodedata.category(caracter) == "Cc" for caracter in nuevo_nombre)
+    ):
+        raise ErrorInstancia("El nombre debe ser una carpeta válida de hasta 80 caracteres.")
+    if not es_carpeta_persona(estado, carpeta):
+        raise ErrorInstancia("Solo se pueden renombrar carpetas de personas.")
+    if nuevo_nombre == carpeta:
+        raise ErrorInstancia("El nombre nuevo debe ser diferente al actual.")
+    reservado = {
+        "sin_rostro",
+        "revisar",
+        "por_organizar",
+        "grupos_sin_coincidencia",
+        "errores",
+        "papelera_sin_rostro",
+    }
+    if nuevo_nombre.casefold() in reservado:
+        raise ErrorInstancia("Ese nombre está reservado por el organizador.")
+    if any(
+        u.carpeta.casefold() == nuevo_nombre.casefold()
+        for u in estado.ubicaciones.values()
+        if u.carpeta != carpeta
+    ):
+        raise ErrorInstancia("Ya existe otra carpeta con ese nombre.")
+
+    raiz_fotos = inst.fotos_dir.resolve()
+    origen = inst.fotos_dir / carpeta
+    destino = inst.fotos_dir / nuevo_nombre
+    if (
+        inst.fotos_dir.is_symlink()
+        or origen.is_symlink()
+        or origen.resolve().parent != raiz_fotos
+        or not origen.is_dir()
+    ):
+        raise ArchivoFaltante(f"No se encontró la carpeta '{carpeta}'.")
+    if destino.exists() or destino.is_symlink():
+        raise ErrorInstancia("Ya existe un archivo o carpeta con ese nombre.")
+
+    distintas_antes = [list(par) for par in estado.distintas]
+    origen.rename(destino)
+    for ubicacion in estado.ubicaciones.values():
+        if ubicacion.carpeta == carpeta:
+            ubicacion.carpeta = nuevo_nombre
+    estado.carpetas_persona.discard(carpeta)
+    estado.carpetas_persona.add(nuevo_nombre)
+    estado.distintas = [
+        tuple(sorted(nuevo_nombre if nombre == carpeta else nombre for nombre in par))
+        for par in estado.distintas
+    ]
+    estado.version += 1
+    estado.historial.append({
+        "tipo": "renombrar_persona",
+        "siguiente_persona_antes": estado.siguiente_persona,
+        "distintas_antes": distintas_antes,
+        "origen": carpeta,
+        "destino": nuevo_nombre,
+        "cambios": [],
+    })
+    try:
+        guardar(inst.datos_dir, estado)
+    except Exception:
+        estado.version -= 1
+        estado.historial.pop()
+        for ubicacion in estado.ubicaciones.values():
+            if ubicacion.carpeta == nuevo_nombre:
+                ubicacion.carpeta = carpeta
+        estado.carpetas_persona.discard(nuevo_nombre)
+        estado.carpetas_persona.add(carpeta)
+        estado.distintas = [(par[0], par[1]) for par in distintas_antes]
+        destino.rename(origen)
         raise
     _actualizar_informe(inst, estado)
     return estado
@@ -355,6 +455,25 @@ def deshacer(inst: Instancia) -> EstadoCorreccion:
         shutil.move(str(archivo_papelera), str(destino))
         ubicacion.archivo = destino.name
         estado.ubicaciones[foto_id] = ubicacion
+    elif entrada.get("tipo") == "renombrar_persona":
+        origen_nombre = entrada["origen"]
+        destino_nombre = entrada["destino"]
+        carpeta_actual = inst.fotos_dir / destino_nombre
+        carpeta_anterior = inst.fotos_dir / origen_nombre
+        if (
+            inst.fotos_dir.is_symlink()
+            or carpeta_actual.is_symlink()
+            or not carpeta_actual.is_dir()
+            or carpeta_anterior.exists()
+            or carpeta_anterior.is_symlink()
+        ):
+            raise ArchivoFaltante("No se puede restaurar el nombre anterior de la carpeta.")
+        carpeta_actual.rename(carpeta_anterior)
+        for ubicacion in estado.ubicaciones.values():
+            if ubicacion.carpeta == destino_nombre:
+                ubicacion.carpeta = origen_nombre
+        estado.carpetas_persona.discard(destino_nombre)
+        estado.carpetas_persona.add(origen_nombre)
     elif cambios:
         movimientos = [
             (

@@ -48,6 +48,13 @@ def _cargar_etiquetas(
     ruta_etiquetas: Path,
 ) -> dict[RostroId, str]:
     bruto = json.loads(Path(ruta_etiquetas).read_text(encoding="utf-8"))
+    return _parsear_etiquetas(registros, bruto)
+
+
+def _parsear_etiquetas(
+    registros: list[FotoRegistro],
+    bruto: object,
+) -> dict[RostroId, str]:
     if not isinstance(bruto, dict):
         raise ValueError("El archivo de etiquetas debe ser un objeto JSON.")
 
@@ -175,7 +182,7 @@ def calcular_distribuciones_y_auc(
             else:
                 distinto.append(distancia)
 
-    auc = 0.0
+    auc: float | None = None
     if mismo and distinto:
         distancias_mismas = np.asarray(mismo)[:, None]
         distancias_distintas = np.asarray(distinto)[None, :]

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import numpy as np
 
 import config
-from organizador.correccion.estado import EstadoCorreccion
+from organizador.correccion.estado import EstadoCorreccion, es_carpeta_persona
 from organizador.instancia import Instancia
 
 
@@ -37,7 +37,7 @@ def _ejemplos_por_persona(
     """Devuelve las huellas representantes actuales de cada carpeta persona_N."""
     ejemplos: dict[str, list[np.ndarray]] = {}
     for u in estado.ubicaciones.values():
-        if not u.carpeta.startswith("persona_"):
+        if not es_carpeta_persona(estado, u.carpeta):
             continue
         vec = _cargar_huella_segura(inst, u.foto_id, u.rostro)
         if vec is not None:
@@ -131,7 +131,7 @@ def pares_para_juntar(
     """Sugiere pares de carpetas persona_N que podrían ser la misma persona."""
     por_carpeta: dict[str, list[tuple[str, np.ndarray]]] = {}
     for u in estado.ubicaciones.values():
-        if not u.carpeta.startswith("persona_"):
+        if not es_carpeta_persona(estado, u.carpeta):
             continue
         vec = _cargar_huella_segura(inst, u.foto_id, u.rostro)
         if vec is not None:
