@@ -4,12 +4,15 @@
     const tabMezclas = document.getElementById("tab-mezclas");
     const tabPares = document.getElementById("tab-pares");
     const tabSinRostro = document.getElementById("tab-sin-rostro");
+    const tabRevisar = document.getElementById("tab-revisar");
     const vistaMezclas = document.getElementById("vista-mezclas");
     const vistaPares = document.getElementById("vista-pares");
     const vistaSinRostro = document.getElementById("vista-sin-rostro");
+    const vistaRevisar = document.getElementById("vista-revisar");
     const conteoMezclas = document.getElementById("conteo-mezclas");
     const conteoPares = document.getElementById("conteo-pares");
     const conteoSinRostro = document.getElementById("conteo-sin-rostro");
+    const conteoRevisar = document.getElementById("conteo-revisar");
     const estadoCorr = document.getElementById("estado-corr");
     const avisoCorr = document.getElementById("aviso-corr");
     const avisoCorrTexto = document.getElementById("aviso-corr-texto");
@@ -33,6 +36,7 @@
     const listaAyuda = document.getElementById("lista-ayuda");
     const listaCarpetasCorr = document.getElementById("lista-carpetas-corr");
     const listaSinRostro = document.getElementById("lista-sin-rostro-corr");
+    const listaRevisar = document.getElementById("lista-revisar-corr");
     const filtroCarpetaPares = document.getElementById("filtro-carpeta-pares");
     const textoFiltroPares = document.getElementById("texto-filtro-pares");
     const btnParAnterior = document.getElementById("btn-par-anterior");
@@ -50,6 +54,7 @@
     let carpetasDatos = [];
     let personasDatos = [];
     let sinRostroDatos = [];
+    let revisarDatos = [];
     let paresDatos = [];
     let pendientesCount = 0;
     let filtroParesActual = "";
@@ -168,9 +173,11 @@
         tabMezclas.setAttribute("aria-selected", "true");
         tabPares.setAttribute("aria-selected", "false");
         tabSinRostro.setAttribute("aria-selected", "false");
+        tabRevisar.setAttribute("aria-selected", "false");
         vistaMezclas.classList.remove("oculto");
         vistaPares.classList.add("oculto");
         vistaSinRostro.classList.add("oculto");
+        vistaRevisar.classList.add("oculto");
         actualizarAvisoTab(false);
     });
 
@@ -178,9 +185,11 @@
         tabPares.setAttribute("aria-selected", "true");
         tabMezclas.setAttribute("aria-selected", "false");
         tabSinRostro.setAttribute("aria-selected", "false");
+        tabRevisar.setAttribute("aria-selected", "false");
         vistaPares.classList.remove("oculto");
         vistaMezclas.classList.add("oculto");
         vistaSinRostro.classList.add("oculto");
+        vistaRevisar.classList.add("oculto");
         actualizarAvisoTab(true);
     });
 
@@ -188,9 +197,23 @@
         tabSinRostro.setAttribute("aria-selected", "true");
         tabMezclas.setAttribute("aria-selected", "false");
         tabPares.setAttribute("aria-selected", "false");
+        tabRevisar.setAttribute("aria-selected", "false");
         vistaSinRostro.classList.remove("oculto");
         vistaMezclas.classList.add("oculto");
         vistaPares.classList.add("oculto");
+        vistaRevisar.classList.add("oculto");
+        actualizarAvisoTab(false);
+    });
+
+    tabRevisar.addEventListener("click", () => {
+        tabRevisar.setAttribute("aria-selected", "true");
+        tabMezclas.setAttribute("aria-selected", "false");
+        tabPares.setAttribute("aria-selected", "false");
+        tabSinRostro.setAttribute("aria-selected", "false");
+        vistaRevisar.classList.remove("oculto");
+        vistaMezclas.classList.add("oculto");
+        vistaPares.classList.add("oculto");
+        vistaSinRostro.classList.add("oculto");
         actualizarAvisoTab(false);
     });
 
@@ -299,6 +322,36 @@
 
             const cuerpo = document.createElement("div");
             cuerpo.className = "carpeta-cuerpo";
+            if (personasDatos.includes(carpeta.nombre)) {
+                const renombrar = document.createElement("div");
+                renombrar.className = "renombrar-carpeta";
+                const etiquetaRenombre = document.createElement("label");
+                etiquetaRenombre.className = "campo";
+                const textoRenombre = document.createElement("span");
+                textoRenombre.className = "campo-etiqueta";
+                textoRenombre.textContent = "Nombre de la carpeta";
+                const entradaRenombre = document.createElement("input");
+                entradaRenombre.type = "text";
+                entradaRenombre.className = "entrada";
+                entradaRenombre.maxLength = 80;
+                entradaRenombre.value = carpeta.nombre;
+                entradaRenombre.setAttribute("aria-label", `Nuevo nombre para ${carpeta.nombre}`);
+                etiquetaRenombre.appendChild(textoRenombre);
+                etiquetaRenombre.appendChild(entradaRenombre);
+                const btnRenombrar = document.createElement("button");
+                btnRenombrar.type = "button";
+                btnRenombrar.className = "btn btn-secundario";
+                btnRenombrar.textContent = "Renombrar carpeta";
+                btnRenombrar.addEventListener("click", async () => {
+                    await enviarAccion("/api/correccion/renombrar-persona", {
+                        carpeta: carpeta.nombre,
+                        nuevo_nombre: entradaRenombre.value,
+                    });
+                });
+                renombrar.appendChild(etiquetaRenombre);
+                renombrar.appendChild(btnRenombrar);
+                cuerpo.appendChild(renombrar);
+            }
             const rejilla = document.createElement("div");
             rejilla.className = "rejilla-rostros";
 
@@ -456,6 +509,79 @@
             acciones.appendChild(btnEliminar);
             tarjeta.appendChild(acciones);
             listaSinRostro.appendChild(tarjeta);
+        }
+    }
+
+    function renderRevisar() {
+        limpiarHijos(listaRevisar);
+        conteoRevisar.textContent = String(revisarDatos.length);
+        if (revisarDatos.length === 0) {
+            const vacio = document.createElement("p");
+            vacio.className = "ayuda";
+            vacio.textContent = "No hay fotos en la carpeta revisar.";
+            listaRevisar.appendChild(vacio);
+            return;
+        }
+
+        for (const foto of revisarDatos) {
+            const tarjeta = document.createElement("article");
+            tarjeta.className = "sin-rostro-tarjeta";
+            const imagen = document.createElement("img");
+            imagen.className = "sin-rostro-imagen";
+            imagen.loading = "lazy";
+            imagen.src = foto.foto_url;
+            imagen.alt = foto.nombre || "Foto por revisar";
+            tarjeta.appendChild(imagen);
+
+            const nombre = document.createElement("p");
+            nombre.className = "sin-rostro-nombre";
+            nombre.textContent = foto.nombre || foto.foto_id;
+            tarjeta.appendChild(nombre);
+
+            const etiqueta = document.createElement("label");
+            etiqueta.className = "campo";
+            const texto = document.createElement("span");
+            texto.className = "campo-etiqueta";
+            texto.textContent = "Mover a carpeta de persona";
+            etiqueta.appendChild(texto);
+
+            const selector = document.createElement("select");
+            selector.className = "selector";
+            selector.setAttribute("aria-label", `Carpeta destino para ${foto.nombre || foto.foto_id}`);
+            const opcionInicial = document.createElement("option");
+            opcionInicial.value = "";
+            opcionInicial.textContent =
+                personasDatos.length > 0 ? "Selecciona una carpeta" : "No hay carpetas de personas";
+            selector.appendChild(opcionInicial);
+            for (const persona of personasDatos) {
+                const opcion = document.createElement("option");
+                opcion.value = persona;
+                opcion.textContent = persona;
+                selector.appendChild(opcion);
+            }
+            selector.disabled = personasDatos.length === 0;
+            etiqueta.appendChild(selector);
+            tarjeta.appendChild(etiqueta);
+
+            const btnMoverRevisar = document.createElement("button");
+            btnMoverRevisar.type = "button";
+            btnMoverRevisar.className = "btn btn-primario";
+            btnMoverRevisar.textContent = "Ubicar foto";
+            btnMoverRevisar.disabled = true;
+            selector.addEventListener("change", () => {
+                btnMoverRevisar.disabled = !selector.value;
+            });
+            btnMoverRevisar.addEventListener("click", async () => {
+                if (!selector.value) {
+                    return;
+                }
+                await enviarAccion("/api/correccion/revisar/reubicar", {
+                    foto_id: foto.foto_id,
+                    destino: selector.value,
+                });
+            });
+            tarjeta.appendChild(btnMoverRevisar);
+            listaRevisar.appendChild(tarjeta);
         }
     }
 
@@ -895,8 +1021,10 @@
         carpetasDatos = rEst.datos.carpetas || [];
         personasDatos = rEst.datos.personas || [];
         sinRostroDatos = rEst.datos.sin_rostro || [];
+        revisarDatos = rEst.datos.revisar || [];
         renderCarpetas();
         renderSinRostro();
+        renderRevisar();
         actualizarSelectoresCarpetas();
 
         if (rProp.ok) {

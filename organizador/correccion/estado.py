@@ -1,6 +1,6 @@
 """Estado persistente de revisión y corrección manual en _datos/ubicaciones.json."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 import json
 import os
 from pathlib import Path
@@ -26,6 +26,11 @@ class EstadoCorreccion:
     ubicaciones: dict[str, Ubicacion]
     distintas: list[tuple[str, str]]
     historial: list[dict]
+    carpetas_persona: set[str] = field(default_factory=set)
+
+
+def es_carpeta_persona(estado: EstadoCorreccion, carpeta: str) -> bool:
+    return carpeta.startswith("persona_") or carpeta in estado.carpetas_persona
 
 
 def _ruta_estado(datos_dir: Path) -> Path:
@@ -57,6 +62,7 @@ def cargar(datos_dir: Path) -> EstadoCorreccion:
         ubicaciones=ubicaciones,
         distintas=distintas,
         historial=list(bruto.get("historial", [])),
+        carpetas_persona=set(bruto.get("carpetas_persona", [])),
     )
 
 
@@ -72,6 +78,7 @@ def guardar(datos_dir: Path, estado: EstadoCorreccion) -> None:
         "ubicaciones": {fid: asdict(u) for fid, u in estado.ubicaciones.items()},
         "distintas": [list(par) for par in estado.distintas],
         "historial": estado.historial,
+        "carpetas_persona": sorted(estado.carpetas_persona),
     }
     tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(tmp, ruta)

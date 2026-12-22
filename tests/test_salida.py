@@ -39,6 +39,7 @@ def test_cada_foto_aparece_una_vez(tmp_path):
     archivos_salida = [p for p in inst.fotos_dir.rglob("*") if p.is_file()]
     assert len(archivos_salida) == 3
     assert informe.total_entrada == informe.total_salida == 3
+    assert inst.leer_informe()["carpetas_persona"] == ["persona_1"]
 
 
 def test_no_reemplaza_existentes(tmp_path):

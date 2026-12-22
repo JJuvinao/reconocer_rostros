@@ -1,3 +1,5 @@
+from io import BytesIO
+import json
 from pathlib import Path
 
 import numpy as np
@@ -284,6 +286,109 @@ def test_api_elimina_copia_sin_rostro_y_permite_deshacer(tmp_path):
     assert inst.leer_informe()["total_salida"] == 4
 
 
+def test_renombrar_carpeta_y_reubicar_foto_de_revisar(tmp_path):
+    inst = _preparar_instancia_organizada(tmp_path)
+    fid = crear_foto_id("dudosa.jpg")
+    original = inst.originales / "dudosa.jpg"
+    Image.new("RGB", (240, 160), color=(150, 100, 80)).save(original)
+    inst.almacen.guardar_foto(
+        FotoRegistro(fid, "dudosa.jpg", "mapeada", None, [], huellas_calculadas=True)
+    )
+    (inst.fotos_dir / "revisar").mkdir()
+    (inst.fotos_dir / "revisar" / "dudosa.jpg").write_bytes(original.read_bytes())
+    estado = cargar(inst.datos_dir)
+    estado.ubicaciones[fid] = Ubicacion(fid, "revisar", "dudosa.jpg", None)
+    guardar(inst.datos_dir, estado)
+    informe = inst.leer_informe()
+    informe["total_salida"] += 1
+    informe["por_carpeta"]["revisar"] = 1
+    inst.guardar_informe(informe)
+
+    app = crear_app()
+    app.config["ESTADO_APP"]["instancia"] = inst
+    cliente = app.test_client()
+
+    renombrado = cliente.post(
+        "/api/correccion/renombrar-persona",
+        json={"version": 0, "carpeta": "persona_1", "nuevo_nombre": "Ana Pérez"},
+    )
+    assert renombrado.status_code == 200
+    assert (inst.fotos_dir / "Ana Pérez").is_dir()
+
+    datos = cliente.get("/api/correccion").get_json()
+    assert datos["personas"] == ["Ana Pérez"]
+    assert datos["revisar"][0]["nombre"] == "dudosa.jpg"
+
+    reubicada = cliente.post(
+        "/api/correccion/revisar/reubicar",
+        json={"version": 1, "foto_id": fid, "destino": "Ana Pérez"},
+    )
+    assert reubicada.status_code == 200
+    assert (inst.fotos_dir / "Ana Pérez" / "dudosa.jpg").is_file()
+    assert original.is_file()
+    assert cargar(inst.datos_dir).ubicaciones[fid].carpeta == "Ana Pérez"
+
+
+def test_api_diagnostico_generar_plantilla_y_analizar_sin_cambiar_umbral(tmp_path):
+    inst = _preparar_instancia_organizada(tmp_path)
+    app = crear_app()
+    app.config["ESTADO_APP"]["instancia"] = inst
+    cliente = app.test_client()
+    umbral_inicial = config.UMBRAL_PERSONA
+
+    assert cliente.get("/api/diagnostico/descargar").status_code == 404
+
+    plantilla = cliente.post("/api/diagnostico/plantilla")
+    assert plantilla.status_code == 200
+    datos_plantilla = plantilla.get_json()
+    assert datos_plantilla["rostros"] == 3
+    assert cliente.get(datos_plantilla["hoja_url"]).status_code == 200
+    plantilla_json = cliente.get(datos_plantilla["etiquetas_url"])
+    assert plantilla_json.status_code == 200
+    assert len(json.loads(plantilla_json.data)) == 3
+
+    etiquetas = {
+        "a1.jpg/0": "ana",
+        "a2.jpg/0": "ana",
+        "b1.jpg/0": "luis",
+    }
+    analisis = cliente.post(
+        "/api/diagnostico/analizar",
+        data={"etiquetas": (BytesIO(json.dumps(etiquetas).encode()), "etiquetas.json")},
+        content_type="multipart/form-data",
+    )
+
+    assert analisis.status_code == 200
+    datos = analisis.get_json()
+    assert datos["rostros_etiquetados"] == 3
+    assert len(datos["barrido"]) == 13
+    assert datos["parametros_modificados"] is False
+    assert datos["descarga_url"] == "/api/diagnostico/descargar"
+    assert config.UMBRAL_PERSONA == umbral_inicial
+    descarga = cliente.get(datos["descarga_url"])
+    assert descarga.status_code == 200
+    assert descarga.mimetype == "application/json"
+    assert descarga.headers["Content-Disposition"] == (
+        "attachment; filename=resultados_diagnostico.json"
+    )
+    assert json.loads(descarga.data) == datos
+
+
+def test_diagnostico_rechaza_etiquetas_invalidas(tmp_path):
+    inst = _preparar_instancia_organizada(tmp_path)
+    app = crear_app()
+    app.config["ESTADO_APP"]["instancia"] = inst
+
+    respuesta = app.test_client().post(
+        "/api/diagnostico/analizar",
+        data={"etiquetas": (BytesIO(b'{"desconocido.jpg/0": "ana"}'), "etiquetas.json")},
+        content_type="multipart/form-data",
+    )
+
+    assert respuesta.status_code == 400
+    assert "rostro inexistente" in respuesta.get_json()["error"]
+
+
 def test_correccion_muestra_apartado_sin_rostro(tmp_path):
     app = crear_app()
     cliente = app.test_client()
@@ -294,6 +399,21 @@ def test_correccion_muestra_apartado_sin_rostro(tmp_path):
 
     assert resp.status_code == 200
     assert 'id="tab-sin-rostro"' in html
+    assert 'id="tab-revisar"' in html
+    assert "/diagnostico" in html
     assert 'id="lista-sin-rostro-corr"' in html
     assert "/api/correccion/sin-rostro/reubicar" in js
     assert "/api/correccion/sin-rostro/eliminar" in js
+
+
+def test_pagina_diagnostico_exhibe_flujo_de_etiquetado_y_barrido():
+    app = crear_app()
+    respuesta = app.test_client().get("/diagnostico")
+    html = respuesta.data.decode("utf-8")
+
+    assert respuesta.status_code == 200
+    assert "Crear la plantilla de etiquetas" in html
+    assert 'id="form-diagnostico"' in html
+    assert 'id="filas-barrido"' in html
+    assert 'id="btn-descargar-resultados"' in html
+    assert "no modifica" in html

@@ -56,6 +56,22 @@ def test_auc_distingue_distancias_de_una_y_diferentes_personas():
     assert resultado["auc"] == 1.0
 
 
+def test_auc_no_se_presenta_como_cero_si_falta_una_clase_de_pares():
+    huellas = {
+        ("a1", 0): _vector(0.0),
+        ("a2", 0): _vector(0.1),
+    }
+
+    resultado = calcular_distribuciones_y_auc(
+        huellas,
+        {("a1", 0): "persona_a", ("a2", 0): "persona_a"},
+    )
+
+    assert resultado["auc"] is None
+    assert resultado["mismo"]["count"] == 1
+    assert resultado["distinto"]["count"] == 0
+
+
 def test_barrido_cubre_rango_dlib_y_mide_regla_de_misma_foto():
     huellas = {
         ("grupo", 0): _vector(0.0),

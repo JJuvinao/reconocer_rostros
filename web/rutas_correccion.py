@@ -5,13 +5,18 @@ from pathlib import Path
 from flask import Flask, jsonify, request
 
 import config
-from organizador.correccion.estado import SinDatosDeCorreccion, cargar
+from organizador.correccion.estado import (
+    SinDatosDeCorreccion,
+    cargar,
+    es_carpeta_persona,
+)
 from organizador.correccion.operaciones import (
     deshacer,
     eliminar_sin_rostro,
     juntar,
     marcar_distintas,
     reubicar,
+    renombrar_persona,
     sacar,
 )
 from organizador.correccion.sugerencias import (
@@ -100,7 +105,7 @@ def registrar(app: Flask) -> None:
         registros = {r.foto_id: r for r in inst.almacen.listar_fotos()}
         conteo: dict[str, int] = {}
         for u in est.ubicaciones.values():
-            if u.carpeta.startswith("persona_") or u.carpeta == "grupos_sin_coincidencia":
+            if es_carpeta_persona(est, u.carpeta) or u.carpeta == "grupos_sin_coincidencia":
                 conteo[u.carpeta] = conteo.get(u.carpeta, 0) + 1
 
         nombres_ordenados = sorted(
@@ -133,7 +138,11 @@ def registrar(app: Flask) -> None:
             carpetas.append({"nombre": nombre, "fotos": fotos_vista})
 
         personas = sorted(
-            {u.carpeta for u in est.ubicaciones.values() if u.carpeta.startswith("persona_")},
+            {
+                u.carpeta
+                for u in est.ubicaciones.values()
+                if es_carpeta_persona(est, u.carpeta)
+            },
             key=lambda nombre: _orden_carpeta(nombre, conteo.get(nombre, 0)),
         )
         sin_rostro = [
@@ -145,11 +154,21 @@ def registrar(app: Flask) -> None:
             for fid, ubicacion in sorted(est.ubicaciones.items())
             if ubicacion.carpeta == "sin_rostro"
         ]
+        revisar = [
+            {
+                "foto_id": fid,
+                "nombre": _nombre_foto(registros, fid),
+                "foto_url": f"/api/foto/{fid}",
+            }
+            for fid, ubicacion in sorted(est.ubicaciones.items())
+            if ubicacion.carpeta == "revisar"
+        ]
         return jsonify({
             "version": est.version,
             "carpetas": carpetas,
             "personas": personas,
             "sin_rostro": sin_rostro,
+            "revisar": revisar,
             "puede_deshacer": len(est.historial) > 0,
         }), 200
 
@@ -229,6 +248,49 @@ def registrar(app: Flask) -> None:
             )
         return datos, inst, est, None
 
+    @app.post("/api/correccion/renombrar-persona")
+    def api_correccion_renombrar_persona():
+        with estado_app["lock"]:
+            datos, inst, est, err = _validar_post_con_version()
+            if err is not None:
+                return err
+            carpeta = datos.get("carpeta")
+            nuevo_nombre = datos.get("nuevo_nombre")
+            if not isinstance(carpeta, str) or not isinstance(nuevo_nombre, str):
+                return jsonify({"error": "Carpeta o nombre nuevo inválido."}), 400
+            if not es_carpeta_persona(est, carpeta):
+                return jsonify({"error": "Solo se pueden renombrar carpetas de personas."}), 400
+            try:
+                nuevo = renombrar_persona(inst, carpeta, nuevo_nombre)
+            except ErrorInstancia as exc:
+                return jsonify({"error": str(exc)}), 400
+            return jsonify({"version": nuevo.version, "nombre": nuevo_nombre.strip()}), 200
+
+    @app.post("/api/correccion/revisar/reubicar")
+    def api_correccion_reubicar_revisar():
+        with estado_app["lock"]:
+            datos, inst, est, err = _validar_post_con_version()
+            if err is not None:
+                return err
+            foto_id = datos.get("foto_id")
+            destino = datos.get("destino")
+            if not isinstance(foto_id, str) or not isinstance(destino, str):
+                return jsonify({"error": "Foto o carpeta de destino inválida."}), 400
+            ubicacion = est.ubicaciones.get(foto_id)
+            personas = {
+                u.carpeta for u in est.ubicaciones.values()
+                if es_carpeta_persona(est, u.carpeta)
+            }
+            if ubicacion is None or ubicacion.carpeta != "revisar":
+                return jsonify({"error": "La foto ya no está en la carpeta revisar."}), 400
+            if destino not in personas:
+                return jsonify({"error": "La carpeta de destino no existe."}), 400
+            try:
+                nuevo = reubicar(inst, {foto_id: destino})
+            except ErrorInstancia as exc:
+                return jsonify({"error": str(exc)}), 400
+            return jsonify({"version": nuevo.version}), 200
+
     @app.post("/api/correccion/sin-rostro/reubicar")
     def api_correccion_reubicar_sin_rostro():
         with estado_app["lock"]:
@@ -241,7 +303,8 @@ def registrar(app: Flask) -> None:
                 return jsonify({"error": "Foto o carpeta de destino inválida."}), 400
             ubicacion = est.ubicaciones.get(foto_id)
             personas = {
-                u.carpeta for u in est.ubicaciones.values() if u.carpeta.startswith("persona_")
+                u.carpeta for u in est.ubicaciones.values()
+                if es_carpeta_persona(est, u.carpeta)
             }
             if ubicacion is None or ubicacion.carpeta != "sin_rostro":
                 return jsonify({"error": "La foto ya no está en sin_rostro."}), 400

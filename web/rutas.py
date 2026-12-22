@@ -2,6 +2,7 @@
 
 from dataclasses import asdict
 from io import BytesIO
+import json
 from pathlib import Path
 import re
 import threading
@@ -38,6 +39,7 @@ def crear_app() -> Flask:
         "instancia": None,
         "resultado": None,
         "informe": None,
+        "diagnostico_resultado": None,
         "mapeo": {
             "fase": "mapeo",
             "hechas": 0,
@@ -54,6 +56,7 @@ def crear_app() -> Flask:
         estado_app["instancia"] = inst
         estado_app["resultado"] = None
         estado_app["informe"] = inst.leer_informe()
+        estado_app["diagnostico_resultado"] = None
         estado_app["mapeo"] = {
             "fase": "mapeo",
             "hechas": 0,
@@ -132,6 +135,140 @@ def crear_app() -> Flask:
     @app.get("/correccion")
     def correccion():
         return render_template("correccion.html", paso="correccion")
+
+    @app.get("/diagnostico")
+    def diagnostico():
+        return render_template("diagnostico.html", paso="correccion")
+
+    def _instancia_para_diagnostico():
+        with estado_app["lock"]:
+            inst: Instancia | None = estado_app["instancia"]
+        if inst is None:
+            return None, (jsonify({"error": "No hay ninguna instancia abierta."}), 400)
+        if inst.estado() not in ("codificada", "comparada", "organizada"):
+            return None, (
+                jsonify({"error": "La instancia debe estar codificada y no terminada."}),
+                409,
+            )
+        if not inst.datos_disponibles():
+            return None, (
+                jsonify({"error": "Faltan los datos temporales de la instancia."}),
+                409,
+            )
+        return inst, None
+
+    @app.post("/api/diagnostico/plantilla")
+    def api_diagnostico_plantilla():
+        from herramientas.diagnostico import generar_plantilla
+
+        inst, error = _instancia_para_diagnostico()
+        if error is not None:
+            return error
+        salida = inst.datos_dir / "diagnostico"
+        if (
+            inst.datos_dir.is_symlink()
+            or salida.is_symlink()
+            or any(
+                (salida / nombre).is_symlink()
+                for nombre in ("hoja.html", "etiquetas_plantilla.json")
+            )
+        ):
+            return jsonify({"error": "La carpeta de diagnóstico contiene una ruta no segura."}), 409
+        hoja, etiquetas = generar_plantilla(inst, salida)
+        return jsonify({
+            "hoja_url": "/api/diagnostico/plantilla/hoja.html",
+            "etiquetas_url": "/api/diagnostico/plantilla/etiquetas_plantilla.json",
+            "rostros": len(json.loads(etiquetas.read_text(encoding="utf-8"))),
+            "archivo_generado": hoja.name,
+        }), 200
+
+    @app.get("/api/diagnostico/plantilla/<archivo>")
+    def api_descargar_plantilla_diagnostico(archivo: str):
+        permitidos = {"hoja.html", "etiquetas_plantilla.json"}
+        if archivo not in permitidos:
+            return jsonify({"error": "Archivo de diagnóstico no permitido."}), 404
+        inst, error = _instancia_para_diagnostico()
+        if error is not None:
+            return error
+        directorio = inst.datos_dir / "diagnostico"
+        ruta = directorio / archivo
+        if (
+            inst.datos_dir.is_symlink()
+            or directorio.is_symlink()
+            or not ruta.is_file()
+            or ruta.is_symlink()
+            or ruta.resolve().parent != directorio.resolve()
+        ):
+            return jsonify({"error": "Genera primero la plantilla de diagnóstico."}), 404
+        return send_file(
+            ruta,
+            mimetype="text/html" if archivo.endswith(".html") else "application/json",
+            as_attachment=False if archivo.endswith(".html") else True,
+            download_name=archivo,
+        )
+
+    @app.post("/api/diagnostico/analizar")
+    def api_analizar_diagnostico():
+        from herramientas.diagnostico import (
+            _cargar_datos_instancia,
+            _parsear_etiquetas,
+            barrido_con_y_sin_regla,
+            calcular_distribuciones_y_auc,
+        )
+
+        inst, error = _instancia_para_diagnostico()
+        if error is not None:
+            return error
+        archivo = request.files.get("etiquetas")
+        if archivo is None or not archivo.filename:
+            return jsonify({"error": "Selecciona un archivo JSON de etiquetas."}), 400
+        if Path(archivo.filename).suffix.lower() != ".json":
+            return jsonify({"error": "El archivo de etiquetas debe tener extensión .json."}), 400
+
+        contenido = archivo.stream.read(1_000_001)
+        if len(contenido) > 1_000_000:
+            return jsonify({"error": "El archivo de etiquetas supera el límite de 1 MB."}), 413
+        try:
+            bruto = json.loads(contenido.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return jsonify({"error": "El archivo de etiquetas no contiene JSON UTF-8 válido."}), 400
+        try:
+            registros, huellas = _cargar_datos_instancia(inst)
+            etiquetas = _parsear_etiquetas(registros, bruto)
+        except (ValueError, RuntimeError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        if len(etiquetas) < 2:
+            return jsonify({"error": "Etiqueta al menos dos rostros para comparar."}), 400
+
+        distribuciones = calcular_distribuciones_y_auc(huellas, etiquetas)
+        barrido = barrido_con_y_sin_regla(huellas, etiquetas)
+        salida = {
+            "rostros_etiquetados": len(etiquetas),
+            "personas_etiquetadas": len(set(etiquetas.values())),
+            "distribuciones": distribuciones,
+            "barrido": barrido,
+            "parametros_modificados": False,
+            "descarga_url": "/api/diagnostico/descargar",
+        }
+        with estado_app["lock"]:
+            if estado_app["instancia"] is not inst:
+                return jsonify({"error": "La instancia cambió durante el análisis."}), 409
+            estado_app["diagnostico_resultado"] = salida
+        return jsonify(salida), 200
+
+    @app.get("/api/diagnostico/descargar")
+    def api_descargar_resultado_diagnostico():
+        with estado_app["lock"]:
+            resultado = estado_app["diagnostico_resultado"]
+        if resultado is None:
+            return jsonify({"error": "No hay resultados de diagnóstico para descargar."}), 404
+        contenido = json.dumps(resultado, ensure_ascii=False, indent=2).encode("utf-8")
+        return send_file(
+            BytesIO(contenido),
+            mimetype="application/json",
+            as_attachment=True,
+            download_name="resultados_diagnostico.json",
+        )
 
     @app.get("/api/carpetas")
     def api_listar_carpetas():
